@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+          POSTGRES_DB: lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d lab"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+    env:
+      DATABASE_URL: postgres://lab:lab@localhost:5432/lab?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # Chưa có go.sum trong repo. Sau khi chạy `go mod tidy` ở máy bạn và commit go.mod, go.sum
+      # thì có thể xóa bước này.
+      - run: go mod tidy
+      - name: Kiểm tra PLAN.md khớp topics.txt
+        run: |
+          go run ./scripts/gen
+          git diff --exit-code docs/PLAN.md topics
+      - run: go vet ./...
+      - run: go test -race ./...

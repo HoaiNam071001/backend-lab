@@ -1,0 +1,19 @@
+# Go
+/bin/
+*.test
+*.out
+*.prof
+coverage.*
+
+# Môi trường
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Kết quả load test và profile sinh ra khi chạy thí nghiệm
+**/results/
