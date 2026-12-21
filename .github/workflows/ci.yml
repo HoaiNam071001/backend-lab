@@ -42,3 +42,14 @@ jobs:
           git diff --exit-code docs/PLAN.md topics
       - run: go vet ./...
       - run: go test -race ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Giao diện
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - run: go build ./...

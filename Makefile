@@ -1,4 +1,4 @@
-.PHONY: help up up-kafka up-obs down reset-db psql redis-cli gen test race vet fmt new
+.PHONY: help up up-kafka up-obs down reset-db psql redis-cli gen test race vet fmt ui web-install web-build dev
 
 DATABASE_URL ?= postgres://lab:lab@localhost:5432/lab?sslmode=disable
 
@@ -41,3 +41,15 @@ vet: ## go vet
 
 fmt: ## gofmt
 	gofmt -s -w .
+
+web-install: ## Cài dependency của giao diện
+	cd web && npm install
+
+web-build: ## Build giao diện vào web/dist (được nhúng vào binary)
+	cd web && npm run build
+
+ui: web-build ## Build giao diện rồi chạy server tại http://127.0.0.1:8080
+	go run ./cmd/labui
+
+dev: ## Server Go (:8080) + vite dev (http://localhost:5173), tự reload giao diện
+	@trap 'kill 0' INT TERM EXIT; go run ./cmd/labui & (cd web && npm run dev) & wait

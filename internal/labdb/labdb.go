@@ -10,7 +10,23 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/HoaiNam071001/backend-lab/internal/lab"
 )
+
+func init() {
+	// Cho giao diện biết Postgres có dùng được không.
+	lab.RegisterProbe("postgres", func(ctx context.Context) error {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		pool, err := Open(ctx, 1)
+		if err != nil {
+			return err
+		}
+		pool.Close()
+		return nil
+	})
+}
 
 // DefaultURL khớp với docker-compose.yml.
 const DefaultURL = "postgres://lab:lab@localhost:5432/lab?sslmode=disable"

@@ -17,6 +17,14 @@ make race      # chạy với race detector
 make help      # xem mọi lệnh
 ```
 
+Giao diện để chạy từng thí nghiệm và so sánh các cách làm cạnh nhau:
+
+```bash
+make web-install   # lần đầu
+make ui            # http://127.0.0.1:8080
+make dev           # vite dev ở http://localhost:5173, tự reload khi sửa giao diện
+```
+
 Thêm khi cần: `make up-kafka` (Kafka KRaft), `make up-obs` (Jaeger, UI ở http://localhost:16686).
 
 Kết nối mặc định: `postgres://lab:lab@localhost:5432/lab`, Redis `localhost:6379`. Đổi bằng biến `DATABASE_URL`.
@@ -38,11 +46,27 @@ Postgres đã bật sẵn `pg_stat_statements`, `log_lock_waits`, `deadlock_time
 
 Mỗi chủ đề là một thư mục độc lập, import helper dùng chung từ `internal/labdb`.
 
+## Giao diện thí nghiệm
+
+Mỗi chủ đề có thể đăng ký thí nghiệm để chạy và xem trên giao diện: chỉnh tham số, chạy bản naive và các bản sửa, xem bảng so sánh số liệu và log theo thời gian. Hai chủ đề mẫu đã có: `12-race-condition` (chạy được ngay) và `05-isolation-levels` (cần `make up`).
+
+Thêm thí nghiệm cho một chủ đề:
+
+1. Tạo `topics/NN-slug/experiment.go`, gọi `lab.Register(&lab.Experiment{...})` trong `init()`. Xem `topics/12-race-condition/experiment.go` làm mẫu.
+2. Import package đó (blank import) trong `cmd/labui/main.go`.
+3. Mỗi `Variant` có `Kind` là `naive` hoặc `solution`. `Run` trả `lab.Result` với `OK` là bất biến của bài toán còn đúng không, kèm danh sách số liệu.
+
+Server chỉ chạy một thí nghiệm một lúc để số đo không nhiễu nhau.
+
 ## Cấu trúc
 
 ```
 topics/NN-slug/     mỗi chủ đề: README, NOTES, naive/, solution/
+internal/lab/       khung thí nghiệm: Experiment, Emitter, registry
 internal/labdb/     helper mở pool Postgres, schema tạm cho test
+internal/topics/    đọc docs/topics.txt và trạng thái
+cmd/labui/          server giao diện (API + SSE)
+web/                giao diện React + TypeScript + Vite
 scripts/gen/        sinh topics/ và docs/PLAN.md từ docs/topics.txt
 scripts/create-issues.sh   tạo issue, label, milestone trên GitHub (chạy một lần)
 deploy/postgres/    init.sql

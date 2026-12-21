@@ -18,7 +18,7 @@ Tiến độ: **0/47** chủ đề xong.
 | [ ] | 02 | [Đọc EXPLAIN ANALYZE và index](../topics/02-explain-analyze-index/README.md) | medium | todo |
 | [ ] | 03 | [N+1 query](../topics/03-n-plus-one/README.md) | medium | todo |
 | [ ] | 04 | [Cursor vs offset pagination](../topics/04-cursor-pagination/README.md) | medium | todo |
-| [ ] | 05 | [Isolation level thực tế](../topics/05-isolation-levels/README.md) | hard | todo |
+| [ ] | 05 | [Isolation level thực tế](../topics/05-isolation-levels/README.md) | hard | doing |
 | [ ] | 06 | [Deadlock](../topics/06-deadlock/README.md) | hard | todo |
 | [ ] | 07 | [MVCC và vacuum](../topics/07-mvcc-vacuum/README.md) | hard | todo |
 | [ ] | 08 | [Hot row contention](../topics/08-hot-row/README.md) | hard | todo |
@@ -30,7 +30,7 @@ Tiến độ: **0/47** chủ đề xong.
 
 | | # | Chủ đề | Mức | Trạng thái |
 |---|---|---|---|---|
-| [ ] | 12 | [Race condition](../topics/12-race-condition/README.md) | medium | todo |
+| [ ] | 12 | [Race condition](../topics/12-race-condition/README.md) | medium | doing |
 | [ ] | 13 | [Lock bi quan vs lạc quan](../topics/13-pessimistic-vs-optimistic/README.md) | medium | todo |
 | [ ] | 14 | [Worker pool và backpressure](../topics/14-worker-pool-backpressure/README.md) | medium | todo |
 | [ ] | 15 | [Rò rỉ goroutine](../topics/15-goroutine-leak/README.md) | hard | todo |

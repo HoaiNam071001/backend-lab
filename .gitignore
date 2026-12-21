@@ -15,5 +15,10 @@ coverage.*
 .vscode/
 .DS_Store
 
+# Giao diện
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
 # Kết quả load test và profile sinh ra khi chạy thí nghiệm
 **/results/
