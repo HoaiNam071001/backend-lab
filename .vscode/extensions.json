@@ -1,0 +1,16 @@
+{
+  "recommendations": [
+    "golang.go",
+    "ms-azuretools.vscode-containers",
+    "humao.rest-client",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "eamodio.gitlens",
+    "usernamehw.errorlens",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "bierner.markdown-mermaid",
+    "dbaeumer.vscode-eslint"
+  ]
+}

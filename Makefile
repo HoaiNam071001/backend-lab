@@ -1,4 +1,4 @@
-.PHONY: help up up-kafka up-chaos up-obs down reset-db psql redis-cli gen test race vet fmt ui web-install web-build dev
+.PHONY: help up up-kafka up-chaos up-obs down reset-db psql redis-cli gen test race lint vet fmt ui web-install web-build dev
 
 DATABASE_URL ?= postgres://lab:lab@localhost:5432/lab?sslmode=disable
 
@@ -38,6 +38,9 @@ test: ## Chạy test (cần make up trước)
 
 race: ## Chạy test với race detector
 	DATABASE_URL="$(DATABASE_URL)" go test -race ./...
+
+lint: ## golangci-lint (cài: https://golangci-lint.run)
+	golangci-lint run ./...
 
 vet: ## go vet
 	go vet ./...

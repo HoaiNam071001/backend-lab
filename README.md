@@ -36,7 +36,9 @@ Postgres đã bật sẵn `pg_stat_statements`, `log_lock_waits`, `deadlock_time
 55 chủ đề chia 6 nhóm, xem [docs/PLAN.md](docs/PLAN.md). Danh sách gốc nằm ở [docs/topics.txt](docs/topics.txt); sửa file đó rồi chạy `make gen`.
 
 - [docs/CASE_STUDIES.md](docs/CASE_STUDIES.md): sự cố thật đã công bố (AWS, Cloudflare, GitHub, GitLab, Roblox, Discord, Sentry, Stripe, Figma), mỗi sự cố gắn với chủ đề và có bài tập tái hiện thu nhỏ. Nguồn: `docs/cases.txt`.
-- [docs/TECH.md](docs/TECH.md): công nghệ nên học, xếp theo vấn đề và mức ưu tiên.
+- [docs/TECH.md](docs/TECH.md): công nghệ nên học, xếp theo vấn đề và mức ưu tiên; cuối file là công cụ quản lý và debug (editor, DB client, RedisInsight, Bruno, k6, pprof...).
+
+Mở repo bằng VS Code sẽ được gợi ý cài extension. `F5` để debug `labui` hoặc test bằng Delve. `make lint` chạy golangci-lint.
 
 ## Cách làm một chủ đề
 

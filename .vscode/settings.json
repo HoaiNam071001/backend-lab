@@ -1,0 +1,8 @@
+{
+  "go.lintTool": "golangci-lint",
+  "go.lintFlags": ["--fast"],
+  "go.testFlags": ["-race", "-count=1"],
+  "go.testEnvVars": { "DATABASE_URL": "postgres://lab:lab@localhost:5432/lab?sslmode=disable" },
+  "editor.formatOnSave": true,
+  "[go]": { "editor.defaultFormatter": "golang.go" }
+}

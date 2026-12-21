@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "labui (server giao diện)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/labui",
+      "cwd": "${workspaceFolder}",
+      "args": ["-addr", "127.0.0.1:8080"],
+      "env": { "DATABASE_URL": "postgres://lab:lab@localhost:5432/lab?sslmode=disable" }
+    },
+    {
+      "name": "Test package đang mở",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}",
+      "env": { "DATABASE_URL": "postgres://lab:lab@localhost:5432/lab?sslmode=disable" },
+      "args": ["-test.v"]
+    },
+    {
+      "name": "Test hàm dưới con trỏ",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}",
+      "env": { "DATABASE_URL": "postgres://lab:lab@localhost:5432/lab?sslmode=disable" },
+      "args": ["-test.v", "-test.run", "^${selectedText}$"]
+    },
+    {
+      "name": "Gắn vào tiến trình Go đang chạy",
+      "type": "go",
+      "request": "attach",
+      "mode": "local",
+      "processId": "${command:pickGoProcess}"
+    }
+  ]
+}

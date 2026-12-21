@@ -78,3 +78,85 @@ Xếp theo vấn đề mà công nghệ đó giải quyết, không theo độ p
 - *Database Internals* (Alex Petrov): B-tree, LSM, replication, đồng thuận.
 - Tài liệu chính thức của PostgreSQL, các chương Concurrency Control, Routine Vacuuming, WAL.
 - Postmortem thật: xem [CASE_STUDIES.md](CASE_STUDIES.md).
+
+## Công cụ hỗ trợ quản lý và debug
+
+Repo đã có sẵn `.vscode/extensions.json` (VS Code gợi ý cài extension khi mở repo), `.vscode/launch.json` (debug `labui` và test bằng Delve) và `.golangci.yml`.
+
+### Bộ tối thiểu
+
+VS Code (extension Go) hoặc GoLand, Delve, DBeaver hoặc pgcli, explain.dalibo.com, RedisInsight, Bruno, k6, lazydocker, golangci-lint.
+
+### Editor và debug Go
+
+| Công cụ | Dùng để | Chủ đề |
+|---|---|---|
+| VS Code + extension Go, hoặc GoLand | gopls, chạy test từng hàm, coverage, refactor | mọi chủ đề |
+| Delve (`dlv debug`, `dlv test`, `dlv attach`) | Breakpoint, breakpoint có điều kiện, xem từng goroutine | 12–18 |
+| `go tool pprof -http=:0` | Flame graph CPU, heap, mutex, block | 35, 36 |
+| `go tool trace` | Goroutine chờ gì, GC dừng bao lâu | 16, 36 |
+| `go test -race`, `goleak`, `benchstat` | Bắt data race, rò rỉ goroutine, so sánh benchmark có ý nghĩa thống kê | 12, 15, 13 |
+| `golangci-lint` | Gom linter (errcheck, gosec, bodyclose, sqlclosecheck...) | mọi chủ đề |
+| `air` | Tự build lại và chạy khi sửa code | |
+
+### Database
+
+| Công cụ | Dùng để | Chủ đề |
+|---|---|---|
+| DBeaver (miễn phí), DataGrip (trả phí), TablePlus | Client SQL, ER diagram, explain plan dạng cây | |
+| `pgcli` | psql có gợi ý và tô màu | |
+| explain.dalibo.com (PEV2) | Dán `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` để xem plan trực quan | 02, 03 |
+| pgBadger (miễn phí), pganalyze, pgMustard (trả phí) | Phân tích log, query chậm, chờ lock, gợi ý sửa query | 02, 06, 07 |
+| Atlas, goose, golang-migrate | Quản lý migration; Atlas cảnh báo migration nguy hiểm | 10 |
+| sqlc | Sinh code Go type-safe từ SQL thật | |
+
+### Redis và messaging
+
+| Công cụ | Dùng để |
+|---|---|
+| RedisInsight | GUI chính thức: key, bộ nhớ, slowlog, profiler |
+| `redis-cli --latency`, `MONITOR`, `SLOWLOG GET` | Debug nhanh không cần GUI |
+| Redpanda Console, Kafbat UI | Topic, partition, consumer lag, đọc message |
+| `kcat` | Produce và consume Kafka từ dòng lệnh |
+| RabbitMQ Management UI | Queue, ack, dead letter |
+
+### Gọi và test API
+
+| Công cụ | Dùng để |
+|---|---|
+| Bruno | Client API lưu request thành file, commit cùng repo |
+| Postman, Insomnia | Client API phổ biến |
+| VS Code REST Client, file `.http` của JetBrains | Viết request ngay trong editor |
+| `httpie`, `curl`, `grpcurl` | Dòng lệnh, gRPC |
+| k6, vegeta, `hey`, `wrk` | Load test; vegeta tránh coordinated omission (chủ đề 34) |
+
+### Container và hạ tầng local
+
+| Công cụ | Dùng để |
+|---|---|
+| Docker Desktop, OrbStack (macOS), Podman | Chạy container |
+| lazydocker, ctop | TUI xem container, log, CPU, RAM |
+| k9s, Lens, Headlamp | Quản lý Kubernetes |
+| dive | Xem từng layer của image để giảm kích thước |
+
+### Quan sát và log
+
+| Công cụ | Dùng để |
+|---|---|
+| `grafana/otel-lgtm` | Một container có Grafana, Prometheus, Loki, Tempo để thử local |
+| Jaeger (`make up-obs`) | Xem trace |
+| Sentry (có bản tự host) | Bắt lỗi và stack trace |
+| `lnav`, `jq` | Đọc, lọc log nhiều file và log JSON trong terminal |
+
+### Mạng và kiểm thử lỗi
+
+| Công cụ | Dùng để |
+|---|---|
+| Toxiproxy (`make up-chaos`) | Chèn độ trễ, cắt kết nối, chia cắt mạng |
+| mitmproxy | Chặn và xem request HTTP/HTTPS giữa các service |
+| Wireshark, `tcpdump` | Soi gói tin khi nghi lỗi kết nối, TLS, DNS |
+| `dig`, `curl -v`, `ss`, `lsof` | Kiểm tra DNS, kết nối mở, port, file descriptor bị rò |
+
+### Extension VS Code
+
+Go, Container Tools (Docker), REST Client, SQLTools + driver PostgreSQL, YAML, Even Better TOML, GitLens, Error Lens, Kubernetes, Markdown Preview Mermaid. Danh sách ID nằm trong `.vscode/extensions.json`.

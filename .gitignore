@@ -12,7 +12,10 @@ coverage.*
 
 # Editor / OS
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
 .DS_Store
 
 # Giao diện
