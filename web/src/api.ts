@@ -8,6 +8,18 @@ export interface TopicSummary {
   goal: string;
   status: "todo" | "doing" | "done" | string;
   experiments: number;
+  cases: number;
+}
+
+export interface Case {
+  id: string;
+  year: string;
+  company: string;
+  title: string;
+  url: string;
+  topics: string[];
+  summary: string;
+  exercise: string;
 }
 
 export interface Param {
@@ -41,6 +53,7 @@ export interface TopicDetail {
   readme: string;
   notes: string;
   experiments: ExperimentInfo[];
+  cases: Case[];
 }
 
 export interface Metric {
@@ -87,6 +100,7 @@ async function getJSON<T>(url: string): Promise<T> {
 
 export const fetchTopics = () => getJSON<TopicSummary[]>("/api/topics");
 export const fetchTopic = (id: string) => getJSON<TopicDetail>(`/api/topics/${encodeURIComponent(id)}`);
+export const fetchCases = () => getJSON<Case[]>("/api/cases");
 export const fetchEnv = () => getJSON<{ probes: ProbeStatus[] }>("/api/env");
 
 export interface RunHandle {

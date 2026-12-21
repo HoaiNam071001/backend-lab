@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchEnv, type ProbeStatus } from "./api";
 import TopicList from "./TopicList";
 import TopicView from "./TopicView";
+import CaseList from "./CaseList";
 
 // Định tuyến bằng hash: #/ là danh sách, #/topic/12 là một chủ đề.
 function useRoute(): string {
@@ -34,6 +35,12 @@ export default function App() {
           backend-lab
         </a>
         <span className="tagline">Tái hiện vấn đề, sửa, đo</span>
+        <a className="navlink" href="#/">
+          Chủ đề
+        </a>
+        <a className="navlink" href="#/cases">
+          Sự cố thật
+        </a>
         <span className="spacer" />
         {probes.map((p) => (
           <span key={p.name} className={`pill ${p.ok ? "pill-ok" : "pill-bad"}`} title={p.error}>
@@ -47,7 +54,7 @@ export default function App() {
           cần nó sẽ bị khóa.
         </div>
       )}
-      <main>{m ? <TopicView id={m[1]} /> : <TopicList />}</main>
+      <main>{m ? <TopicView id={m[1]} /> : route.startsWith("/cases") ? <CaseList /> : <TopicList />}</main>
     </div>
   );
 }

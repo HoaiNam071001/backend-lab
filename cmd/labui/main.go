@@ -55,6 +55,7 @@ func main() {
 	mux.HandleFunc("GET /api/topics", s.handleTopics)
 	mux.HandleFunc("GET /api/topics/{id}", s.handleTopic)
 	mux.HandleFunc("GET /api/run", s.handleRun)
+	mux.HandleFunc("GET /api/cases", s.handleCases)
 	mux.Handle("/", spa())
 
 	log.Printf("labui: http://%s", *addr)
@@ -103,6 +104,7 @@ type topicSummary struct {
 	Goal        string `json:"goal"`
 	Status      string `json:"status"`
 	Experiments int    `json:"experiments"`
+	Cases       int    `json:"cases"`
 }
 
 func (s *server) handleTopics(w http.ResponseWriter, r *http.Request) {
@@ -112,14 +114,34 @@ func (s *server) handleTopics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	counts := lab.CountByTopic()
+	cases, err := topics.LoadCases(s.root)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
 	out := make([]topicSummary, 0, len(list))
 	for _, t := range list {
 		out = append(out, topicSummary{
 			ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
 			Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Experiments: counts[t.ID],
+			Cases: len(topics.CasesFor(cases, t.ID)),
 		})
 	}
 	writeJSON(w, 200, out)
+}
+
+// ---------- /api/cases ----------
+
+func (s *server) handleCases(w http.ResponseWriter, r *http.Request) {
+	cases, err := topics.LoadCases(s.root)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	if cases == nil {
+		cases = []topics.Case{}
+	}
+	writeJSON(w, 200, cases)
 }
 
 // ---------- /api/topics/{id} ----------
@@ -153,6 +175,12 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 		return string(b)
 	}
 	readme := topics.StatusRe.ReplaceAllString(readFile("README.md"), "")
+	allCases, err := topics.LoadCases(s.root)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	cases := topics.CasesFor(allCases, t.ID)
 
 	exps := []experimentView{}
 	for _, e := range lab.ByTopic(t.ID) {
@@ -169,8 +197,9 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"topic": topicSummary{
 			ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
-			Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Experiments: len(exps),
+			Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Experiments: len(exps), Cases: len(cases),
 		},
+		"cases":       cases,
 		"readme":      readme,
 		"notes":       readFile("NOTES.md"),
 		"experiments": exps,

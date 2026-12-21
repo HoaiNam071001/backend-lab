@@ -57,7 +57,12 @@ export default function TopicList() {
                 </div>
                 <div className="card-title">{t.title}</div>
                 <div className="card-goal">{t.goal}</div>
-                {t.experiments > 0 && <div className="card-run">▶ {t.experiments} thí nghiệm</div>}
+                {(t.experiments > 0 || t.cases > 0) && (
+                  <div className="card-run">
+                    {t.experiments > 0 && <span>▶ {t.experiments} thí nghiệm</span>}
+                    {t.cases > 0 && <span className="card-case">⚑ {t.cases} sự cố thật</span>}
+                  </div>
+                )}
               </a>
             ))}
           </div>

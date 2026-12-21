@@ -25,7 +25,7 @@ make ui            # http://127.0.0.1:8080
 make dev           # vite dev ở http://localhost:5173, tự reload khi sửa giao diện
 ```
 
-Thêm khi cần: `make up-kafka` (Kafka KRaft), `make up-obs` (Jaeger, UI ở http://localhost:16686).
+Thêm khi cần: `make up-kafka` (Kafka KRaft), `make up-obs` (Jaeger, UI ở http://localhost:16686), `make up-chaos` (Toxiproxy: Postgres qua `localhost:25432`, Redis qua `localhost:26379`, API ở `:8474`).
 
 Kết nối mặc định: `postgres://lab:lab@localhost:5432/lab`, Redis `localhost:6379`. Đổi bằng biến `DATABASE_URL`.
 
@@ -33,7 +33,10 @@ Postgres đã bật sẵn `pg_stat_statements`, `log_lock_waits`, `deadlock_time
 
 ## Kế hoạch
 
-47 chủ đề chia 6 nhóm, xem [docs/PLAN.md](docs/PLAN.md). Danh sách gốc nằm ở [docs/topics.txt](docs/topics.txt); sửa file đó rồi chạy `make gen`.
+55 chủ đề chia 6 nhóm, xem [docs/PLAN.md](docs/PLAN.md). Danh sách gốc nằm ở [docs/topics.txt](docs/topics.txt); sửa file đó rồi chạy `make gen`.
+
+- [docs/CASE_STUDIES.md](docs/CASE_STUDIES.md): sự cố thật đã công bố (AWS, Cloudflare, GitHub, GitLab, Roblox, Discord, Sentry, Stripe, Figma), mỗi sự cố gắn với chủ đề và có bài tập tái hiện thu nhỏ. Nguồn: `docs/cases.txt`.
+- [docs/TECH.md](docs/TECH.md): công nghệ nên học, xếp theo vấn đề và mức ưu tiên.
 
 ## Cách làm một chủ đề
 
@@ -86,5 +89,5 @@ func TestSomething(t *testing.T) {
 
 ```bash
 DRY_RUN=1 ./scripts/create-issues.sh   # xem trước
-./scripts/create-issues.sh             # tạo 47 issue, 6 milestone
+./scripts/create-issues.sh             # tạo 55 issue, 6 milestone
 ```

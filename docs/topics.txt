@@ -47,3 +47,11 @@
 45|token-revocation|security|hard|Thu hồi token ở quy mô lớn|Trade-off giữa stateless và revocation, denylist, token ngắn hạn
 46|envelope-encryption|security|hard|Envelope encryption|Data key và master key, xoay khóa không cần mã hóa lại toàn bộ
 47|audit-log|security|medium|Audit log bất biến|Hash chain để phát hiện sửa, chỉ ghi thêm
+48|xid-wraparound|db|hard|XID wraparound|Đốt XID nhanh trên Postgres, theo dõi age(datfrozenxid), giữ long transaction để chặn autovacuum, cảnh báo trước khi DB dừng nhận ghi
+49|backup-restore-pitr|db|medium|Backup và khôi phục (PITR)|pg_basebackup và WAL archive (wal-g hoặc pgBackRest), khôi phục về một thời điểm, tự động kiểm tra backup bằng cách restore thật
+50|failover-split-brain|reliability|hard|Failover và split-brain|Tái hiện hai primary cùng nhận ghi khi mạng bị chia cắt (Toxiproxy), quorum, fencing, failover tự động và thủ công
+51|safe-config-rollout|reliability|hard|Rollout cấu hình an toàn|Validate cấu hình trước khi phát tán, giới hạn kích thước, giữ bản tốt cuối cùng, fail-open hay fail-closed, canary
+52|request-coalescing|performance|hard|Hot key và request coalescing|Nhiều request đọc cùng một key: gộp bằng singleflight ở lớp service, giới hạn đồng thời theo key
+53|stale-writer-generation|reliability|hard|Tiến trình chậm ghi đè dữ liệu mới|Hai worker áp dụng kế hoạch, bản chậm ghi đè bản mới và job dọn dẹp xóa nhầm; sửa bằng generation number và compare-and-set
+54|load-shedding|reliability|hard|Load shedding và chống sập dây chuyền|Quá tải lan qua các service; admission control, ưu tiên request, giới hạn hàng đợi, trả 503 sớm
+55|independent-observability|design|medium|Monitoring độc lập với hệ thống bị giám sát|Khi dịch vụ lõi chết thì metrics và dashboard có chết theo không; tách đường giám sát

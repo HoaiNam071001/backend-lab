@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { marked } from "marked";
 import { fetchTopic, type TopicDetail } from "./api";
 import ExperimentPanel from "./ExperimentPanel";
+import CaseCard from "./CaseCard";
 
-type Tab = "lab" | "readme" | "notes";
+type Tab = "lab" | "readme" | "cases" | "notes";
 
 // Nội dung markdown lấy từ chính repo này, không phải từ người dùng ngoài.
 function Markdown({ text, empty }: { text: string; empty: string }) {
@@ -55,6 +56,9 @@ export default function TopicView({ id }: { id: string }) {
         <button className={tab === "readme" ? "active" : ""} onClick={() => setTab("readme")}>
           Đề bài
         </button>
+        <button className={tab === "cases" ? "active" : ""} onClick={() => setTab("cases")}>
+          Sự cố thật ({detail.cases.length})
+        </button>
         <button className={tab === "notes" ? "active" : ""} onClick={() => setTab("notes")}>
           Ghi chú của bạn
         </button>
@@ -71,6 +75,15 @@ export default function TopicView({ id }: { id: string }) {
         ))}
       {tab === "readme" && <Markdown text={detail.readme} empty="README trống." />}
       {tab === "notes" && <Markdown text={detail.notes} empty="NOTES.md trống." />}
+      {tab === "cases" &&
+        (detail.cases.length === 0 ? (
+          <p className="muted">
+            Chưa gắn sự cố nào. Tìm trong <a href="https://github.com/danluu/post-mortems">danluu/post-mortems</a> rồi thêm vào{" "}
+            <code>docs/cases.txt</code>.
+          </p>
+        ) : (
+          detail.cases.map((c) => <CaseCard key={c.id} c={c} />)
+        ))}
     </div>
   );
 }

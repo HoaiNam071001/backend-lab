@@ -39,7 +39,7 @@ jobs:
       - name: Kiểm tra PLAN.md khớp topics.txt
         run: |
           go run ./scripts/gen
-          git diff --exit-code docs/PLAN.md topics
+          git diff --exit-code docs/PLAN.md docs/CASE_STUDIES.md topics
       - run: go vet ./...
       - run: go test -race ./...
       - uses: actions/setup-node@v4

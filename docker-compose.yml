@@ -1,6 +1,7 @@
 # Mặc định chỉ chạy Postgres và Redis:  make up
 # Thêm Kafka:   docker compose --profile kafka up -d   (make up-kafka)
 # Thêm Jaeger:  docker compose --profile obs up -d     (make up-obs)
+# Thêm Toxiproxy để giả lập lỗi mạng: make up-chaos
 
 services:
   postgres:
@@ -76,6 +77,24 @@ services:
       - "16686:16686" # UI
       - "4317:4317"   # OTLP gRPC
       - "4318:4318"   # OTLP HTTP
+
+  # Toxiproxy đứng giữa app và Postgres/Redis để chèn độ trễ, cắt kết nối, chia cắt mạng.
+  # API điều khiển ở :8474. Proxy mẫu được tạo bởi deploy/toxiproxy/proxies.json:
+  #   localhost:25432 -> postgres:5432, localhost:26379 -> redis:6379
+  toxiproxy:
+    profiles: ["chaos"]
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    container_name: lab-toxiproxy
+    command: ["-host=0.0.0.0", "-config=/config/proxies.json"]
+    ports:
+      - "8474:8474"
+      - "25432:25432"
+      - "26379:26379"
+    volumes:
+      - ./deploy/toxiproxy/proxies.json:/config/proxies.json:ro
+    depends_on:
+      - postgres
+      - redis
 
 volumes:
   pgdata:

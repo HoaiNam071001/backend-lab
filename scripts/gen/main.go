@@ -29,10 +29,20 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	if err := writePlan(list); err != nil {
+	cases, err := topics.LoadCases(".")
+	if err != nil {
 		fatal(err)
 	}
-	fmt.Printf("ok: %d chủ đề\n", len(list))
+	if err := checkCases(list, cases); err != nil {
+		fatal(err)
+	}
+	if err := writePlan(list, cases); err != nil {
+		fatal(err)
+	}
+	if err := writeCases(list, cases); err != nil {
+		fatal(err)
+	}
+	fmt.Printf("ok: %d chủ đề, %d sự cố\n", len(list), len(cases))
 }
 
 func scaffold(t topics.Topic) error {
@@ -98,7 +108,64 @@ Có test hoặc số liệu chứng minh vấn đề tồn tại ở bản naive
 	return nil
 }
 
-func writePlan(list []topics.Topic) error {
+// checkCases báo lỗi nếu một sự cố trỏ tới chủ đề không tồn tại.
+func checkCases(list []topics.Topic, cases []topics.Case) error {
+	for _, c := range cases {
+		for _, id := range c.Topics {
+			if _, ok := topics.Find(list, id); !ok {
+				return fmt.Errorf("sự cố %s trỏ tới chủ đề %s không tồn tại", c.ID, id)
+			}
+		}
+	}
+	return nil
+}
+
+func caseLinks(cases []topics.Case, id string) string {
+	var parts []string
+	for _, c := range topics.CasesFor(cases, id) {
+		parts = append(parts, fmt.Sprintf("[%s %s](CASE_STUDIES.md#%s)", c.Company, c.Year, c.ID))
+	}
+	return strings.Join(parts, ", ")
+}
+
+func writeCases(list []topics.Topic, cases []topics.Case) error {
+	var sb strings.Builder
+	sb.WriteString("# Sự cố thật và bài học\n\n")
+	sb.WriteString("File này được sinh tự động từ `docs/cases.txt`. Đừng sửa tay, chạy `make gen`.\n\n")
+	sb.WriteString("Mỗi sự cố có link postmortem gốc, tóm tắt, các chủ đề liên quan, và một bài tập tái hiện thu nhỏ để làm trong lab. ")
+	sb.WriteString("Đọc bản gốc trước, tóm tắt ở đây chỉ để định hướng.\n\n")
+	sb.WriteString("Tìm thêm postmortem:\n\n")
+	sb.WriteString("- [danluu/post-mortems](https://github.com/danluu/post-mortems): danh sách lớn nhất, chia theo loại lỗi\n")
+	sb.WriteString("- [postmortems.app](https://postmortems.app): cùng dữ liệu, có phân loại và tìm kiếm\n")
+	sb.WriteString("- [Cloudflare blog, thẻ post-mortem](https://blog.cloudflare.com/tag/post-mortem/): postmortem chi tiết, thường ra trong 24 giờ\n")
+	sb.WriteString("- [GitHub availability reports](https://github.blog/tag/github-availability-report/): báo cáo hằng tháng\n")
+	sb.WriteString("- Bài kỹ thuật của các công ty: Stripe, Discord, Figma, Shopify, Uber, Netflix\n\n")
+	sb.WriteString("| Năm | Công ty | Sự cố | Chủ đề |\n|---|---|---|---|\n")
+	for _, c := range cases {
+		var ts []string
+		for _, id := range c.Topics {
+			ts = append(ts, id)
+		}
+		sb.WriteString(fmt.Sprintf("| %s | %s | [%s](#%s) | %s |\n", c.Year, c.Company, c.Title, c.ID, strings.Join(ts, ", ")))
+	}
+	sb.WriteString("\n")
+	for _, c := range cases {
+		sb.WriteString(fmt.Sprintf("<a id=\"%s\"></a>\n\n## %s %s: %s\n\n", c.ID, c.Company, c.Year, c.Title))
+		sb.WriteString(fmt.Sprintf("Postmortem: %s\n\n", c.URL))
+		sb.WriteString(c.Summary + "\n\n")
+		sb.WriteString("**Bài tập tái hiện:** " + c.Exercise + "\n\n")
+		sb.WriteString("**Chủ đề liên quan:** ")
+		var ts []string
+		for _, id := range c.Topics {
+			t, _ := topics.Find(list, id)
+			ts = append(ts, fmt.Sprintf("[%s. %s](../%s/README.md)", t.ID, t.Title, filepath.ToSlash(t.Dir())))
+		}
+		sb.WriteString(strings.Join(ts, ", ") + "\n\n")
+	}
+	return os.WriteFile("docs/CASE_STUDIES.md", []byte(sb.String()), 0o644)
+}
+
+func writePlan(list []topics.Topic, cases []topics.Case) error {
 	var sb strings.Builder
 	done := 0
 	for _, t := range list {
@@ -113,9 +180,10 @@ func writePlan(list []topics.Topic) error {
 	sb.WriteString("## Thứ tự nên làm trước\n\n")
 	sb.WriteString("`05` isolation level, `06` deadlock, `12` race condition, `13` lock bi quan và lạc quan, `19` idempotency key, `23` outbox, `31` cache stampede. ")
 	sb.WriteString("Đây là bộ hay gặp nhất khi phỏng vấn backend và hay gây lỗi thật nhất ở production.\n\n")
+	sb.WriteString("Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STUDIES.md](CASE_STUDIES.md). Công nghệ nên học: [TECH.md](TECH.md).\n\n")
 	for _, g := range topics.GroupOrder {
 		sb.WriteString("## " + topics.GroupTitle[g] + "\n\n")
-		sb.WriteString("| | # | Chủ đề | Mức | Trạng thái |\n|---|---|---|---|---|\n")
+		sb.WriteString("| | # | Chủ đề | Mức | Trạng thái | Sự cố thật |\n|---|---|---|---|---|---|\n")
 		for _, t := range list {
 			if t.Group != g {
 				continue
@@ -124,8 +192,8 @@ func writePlan(list []topics.Topic) error {
 			if t.Status == "done" {
 				box = "[x]"
 			}
-			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s |\n",
-				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, t.Status))
+			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s | %s |\n",
+				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, t.Status, caseLinks(cases, t.ID)))
 		}
 		sb.WriteString("\n")
 	}

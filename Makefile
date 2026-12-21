@@ -1,4 +1,4 @@
-.PHONY: help up up-kafka up-obs down reset-db psql redis-cli gen test race vet fmt ui web-install web-build dev
+.PHONY: help up up-kafka up-chaos up-obs down reset-db psql redis-cli gen test race vet fmt ui web-install web-build dev
 
 DATABASE_URL ?= postgres://lab:lab@localhost:5432/lab?sslmode=disable
 
@@ -11,14 +11,17 @@ up: ## Chạy Postgres và Redis
 up-kafka: ## Chạy thêm Kafka
 	docker compose --profile kafka up -d kafka
 
+up-chaos: ## Chạy thêm Toxiproxy (giả lập lỗi mạng)
+	docker compose --profile chaos up -d toxiproxy
+
 up-obs: ## Chạy thêm Jaeger
 	docker compose --profile obs up -d jaeger
 
 down: ## Dừng mọi container (giữ dữ liệu)
-	docker compose --profile kafka --profile obs down
+	docker compose --profile kafka --profile obs --profile chaos down
 
 reset-db: ## Xóa sạch dữ liệu Postgres và tạo lại
-	docker compose --profile kafka --profile obs down -v
+	docker compose --profile kafka --profile obs --profile chaos down -v
 	docker compose up -d --wait postgres redis
 
 psql: ## Mở psql

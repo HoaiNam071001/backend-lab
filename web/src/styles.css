@@ -425,3 +425,60 @@ button.primary {
 .log .warn {
   color: var(--warn);
 }
+
+.navlink {
+  color: var(--muted);
+  font-size: 14px;
+}
+.navlink:hover {
+  color: var(--text);
+}
+.card-run {
+  display: flex;
+  gap: 12px;
+}
+.card-case {
+  color: var(--warn);
+}
+
+.case {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  max-width: 920px;
+}
+.case-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.case p {
+  margin: 8px 0;
+}
+.case-ex {
+  color: var(--muted);
+  font-size: 14px;
+}
+.case-foot {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.case-topics {
+  color: var(--muted);
+}
+.chip {
+  display: inline-block;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  padding: 1px 8px;
+  margin-left: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
