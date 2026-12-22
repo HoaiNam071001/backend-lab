@@ -4,6 +4,7 @@ import Lesson from "./Lesson";
 import Markdown from "./Markdown";
 import CaseCard from "./CaseCard";
 import { usePins } from "./pins";
+import { TagChips, useTagInfo } from "./Tags";
 
 type Tab = "lab" | "readme" | "cases" | "notes";
 
@@ -15,6 +16,7 @@ export default function TopicView({ id, expId, step }: { id: string; expId?: str
   const [tab, setTab] = useState<Tab>("lab");
   const [expIdx, setExpIdx] = useState(0);
   const pins = usePins();
+  const tagInfo = useTagInfo();
 
   useEffect(() => {
     setDetail(null);
@@ -69,6 +71,7 @@ export default function TopicView({ id, expId, step }: { id: string; expId?: str
           <span className="badge">{t.groupTitle}</span>
           <span className={`badge level-${t.level}`}>{t.level}</span>
           <span className={`badge status-${t.status}`}>{statusLabel[t.status] ?? t.status}</span>
+          <TagChips tags={t.tags} docker={t.docker} info={tagInfo} />
           <span className="muted">{t.goal}</span>
         </div>
       </header>

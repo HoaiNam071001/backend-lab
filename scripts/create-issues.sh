@@ -9,24 +9,35 @@ cd "$(dirname "$0")/.."
 REPO="${REPO:-HoaiNam071001/backend-lab}"
 run() { if [[ "${DRY_RUN:-}" == "1" ]]; then echo "+ $*"; else "$@"; fi; }
 
-declare -A TITLE=(
-  [db]="Database sâu" [concurrency]="Concurrency trong Go"
-  [reliability]="Độ tin cậy" [performance]="Cache và hiệu năng"
-  [design]="Thiết kế hệ thống" [security]="Bảo mật"
-)
+# Không dùng declare -A vì bash 3.2 có sẵn trên macOS không hỗ trợ.
+title_of() {
+  case "$1" in
+    db) echo "Database sâu" ;;
+    concurrency) echo "Concurrency trong Go" ;;
+    reliability) echo "Độ tin cậy" ;;
+    performance) echo "Cache và hiệu năng" ;;
+    design) echo "Thiết kế hệ thống" ;;
+    security) echo "Bảo mật" ;;
+  esac
+}
 
 for g in db concurrency reliability performance design security; do
   run gh label create "$g" --repo "$REPO" --force >/dev/null
-  run gh api "repos/$REPO/milestones" -f title="${TITLE[$g]}" >/dev/null 2>&1 || true
+  run gh api "repos/$REPO/milestones" -f title="$(title_of "$g")" >/dev/null 2>&1 || true
 done
 run gh label create topic --repo "$REPO" --force >/dev/null
 run gh label create medium --repo "$REPO" --color FBCA04 --force >/dev/null
 run gh label create hard --repo "$REPO" --color D93F0B --force >/dev/null
+for t in go postgres redis kafka toxiproxy jaeger pprof k6; do
+  run gh label create "$t" --repo "$REPO" --color C5DEF5 --force >/dev/null
+done
 
-while IFS='|' read -r id slug group level title goal; do
+while IFS='|' read -r id slug group level tags title goal; do
   [[ -z "${id:-}" || "$id" == \#* ]] && continue
   body="$(cat <<EOF
 **Mục tiêu:** ${goal}.
+
+**Cần:** ${tags//,/, }
 
 Thư mục: \`topics/${id}-${slug}/\`
 
@@ -40,6 +51,6 @@ EOF
   run gh issue create --repo "$REPO" \
     --title "[$group] $id. $title" \
     --body "$body" \
-    --label "topic,$group,$level" \
-    --milestone "${TITLE[$group]}"
+    --label "topic,$group,$level,$tags" \
+    --milestone "$(title_of "$group")"
 done < docs/topics.txt

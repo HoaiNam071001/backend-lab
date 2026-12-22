@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchTopics, type TopicSummary } from "./api";
 import { usePins } from "./pins";
+import { TagChips, useTagInfo } from "./Tags";
+import type { TagInfo } from "./api";
 
 const statusLabel: Record<string, string> = { todo: "Chưa làm", doing: "Đang học", done: "Xong" };
 type SortMode = "priority" | "group";
 const SORT_KEY = "backend-lab:sort";
+const TAG_KEY = "backend-lab:tag";
+// Bộ lọc: "" = tất cả, "no-docker" = không cần Docker, còn lại là một tag.
+const NO_DOCKER = "no-docker";
 
 interface Section {
   key: string;
@@ -18,15 +23,22 @@ export default function TopicList() {
   const [error, setError] = useState("");
   const [onlyRunnable, setOnlyRunnable] = useState(false);
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem(SORT_KEY) === "group" ? "group" : "priority"));
+  const [tag, setTag] = useState(() => localStorage.getItem(TAG_KEY) ?? "");
   const pins = usePins();
+  const tagInfo = useTagInfo();
 
+  useEffect(() => localStorage.setItem(TAG_KEY, tag), [tag]);
   useEffect(() => {
     fetchTopics().then(setTopics).catch((e: Error) => setError(e.message));
   }, []);
   useEffect(() => localStorage.setItem(SORT_KEY, sort), [sort]);
 
   const sections = useMemo(() => {
-    const list = (topics ?? []).filter((t) => !onlyRunnable || t.experiments > 0);
+    const list = (topics ?? []).filter(
+      (t) =>
+        (!onlyRunnable || t.experiments > 0) &&
+        (tag === "" || (tag === NO_DOCKER ? !t.docker : t.tags.includes(tag))),
+    );
     const byGroup = (items: TopicSummary[]) => {
       const out: Section[] = [];
       for (const t of items) {
@@ -50,7 +62,7 @@ export default function TopicList() {
     if (doing.length) out.push({ key: "doing", title: "Đang học", hint: "đổi status: doing trong README của chủ đề", items: doing });
     if (done.length) out.push({ key: "done", title: "✓ Đã xong", items: done });
     return [...out, ...byGroup(rest)];
-  }, [topics, onlyRunnable, sort, pins.list]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [topics, onlyRunnable, sort, tag, pins.list]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <p className="error page">Không tải được danh sách: {error}</p>;
   if (!topics) return <p className="muted page">Đang tải...</p>;
@@ -87,6 +99,9 @@ export default function TopicList() {
         </div>
       </div>
 
+      <TagFilter topics={topics} info={tagInfo} value={tag} onChange={setTag} />
+
+      {sections.length === 0 && <p className="muted">Không có chủ đề nào khớp bộ lọc.</p>}
       {sections.map((s) => (
         <section key={s.key} className={`group group-${s.key}`}>
           <h2>
@@ -95,7 +110,7 @@ export default function TopicList() {
           </h2>
           <div className="cards">
             {s.items.map((t) => (
-              <TopicCard key={t.id} t={t} pinned={pins.has(t.id)} onPin={() => pins.toggle(t.id)} />
+              <TopicCard key={t.id} t={t} info={tagInfo} pinned={pins.has(t.id)} onPin={() => pins.toggle(t.id)} />
             ))}
           </div>
         </section>
@@ -104,7 +119,47 @@ export default function TopicList() {
   );
 }
 
-function TopicCard({ t, pinned, onPin }: { t: TopicSummary; pinned: boolean; onPin: () => void }) {
+function TagFilter({
+  topics,
+  info,
+  value,
+  onChange,
+}: {
+  topics: TopicSummary[];
+  info: TagInfo[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const opts = [
+    { key: "", label: "Tất cả", count: topics.length, help: "" },
+    { key: NO_DOCKER, label: "Không cần Docker", count: topics.filter((t) => !t.docker).length, help: "Học ngay, không cần make up" },
+    ...info.map((i) => ({
+      key: i.key,
+      label: i.label,
+      count: topics.filter((t) => t.tags.includes(i.key)).length,
+      help: i.help,
+    })),
+  ].filter((o) => o.count > 0);
+  return (
+    <div className="tag-filter" role="group" aria-label="Lọc theo tag">
+      <span className="muted small">Lọc theo thứ cần để chạy:</span>
+      {opts.map((o) => (
+        <button
+          key={o.key || "all"}
+          className={`filter-chip ${o.key ? `tag-${o.key}` : ""} ${value === o.key ? "active" : ""}`}
+          onClick={() => onChange(o.key)}
+          title={o.help}
+          aria-pressed={value === o.key}
+        >
+          {o.key === NO_DOCKER ? "✓ " : ""}
+          {o.label} <span className="filter-count">{o.count}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TopicCard({ t, info, pinned, onPin }: { t: TopicSummary; info: TagInfo[]; pinned: boolean; onPin: () => void }) {
   return (
     <a className={`card status-card-${t.status} ${pinned ? "card-pinned" : ""}`} href={`#/topic/${t.id}`}>
       <div className="card-top">
@@ -126,6 +181,7 @@ function TopicCard({ t, pinned, onPin }: { t: TopicSummary; pinned: boolean; onP
       </div>
       <div className="card-title">{t.title}</div>
       <div className="card-goal">{t.goal}</div>
+      <TagChips tags={t.tags} docker={t.docker} info={info} />
       {(t.experiments > 0 || t.cases > 0) && (
         <div className="card-run">
           {t.experiments > 0 && <span>▶ {t.experiments} bài học</span>}

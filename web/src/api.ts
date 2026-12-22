@@ -7,6 +7,8 @@ export interface TopicSummary {
   title: string;
   goal: string;
   status: "todo" | "doing" | "done" | string;
+  tags: string[];
+  docker: boolean; // cần dịch vụ chạy bằng Docker
   experiments: number;
   cases: number;
 }
@@ -111,6 +113,14 @@ async function getJSON<T>(url: string): Promise<T> {
 export const fetchTopics = () => getJSON<TopicSummary[]>("/api/topics");
 export const fetchTopic = (id: string) => getJSON<TopicDetail>(`/api/topics/${encodeURIComponent(id)}`);
 export const fetchCases = () => getJSON<Case[]>("/api/cases");
+export interface TagInfo {
+  key: string;
+  label: string;
+  docker: boolean;
+  help: string;
+}
+
+export const fetchTags = () => getJSON<TagInfo[]>("/api/tags");
 export const fetchEnv = () => getJSON<{ probes: ProbeStatus[] }>("/api/env");
 
 export interface RunHandle {

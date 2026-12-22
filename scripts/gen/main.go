@@ -180,10 +180,11 @@ func writePlan(list []topics.Topic, cases []topics.Case) error {
 	sb.WriteString("## Thứ tự nên làm trước\n\n")
 	sb.WriteString("`05` isolation level, `06` deadlock, `12` race condition, `13` lock bi quan và lạc quan, `19` idempotency key, `23` outbox, `31` cache stampede. ")
 	sb.WriteString("Đây là bộ hay gặp nhất khi phỏng vấn backend và hay gây lỗi thật nhất ở production.\n\n")
+	sb.WriteString("Cột **Cần** là thứ phải có để chạy bài: `go` nghĩa là chỉ cần Go, không cần Docker. 🐳 là cần chạy dịch vụ bằng Docker (`make up`).\n\n")
 	sb.WriteString("Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STUDIES.md](CASE_STUDIES.md). Công nghệ nên học: [TECH.md](TECH.md).\n\n")
 	for _, g := range topics.GroupOrder {
 		sb.WriteString("## " + topics.GroupTitle[g] + "\n\n")
-		sb.WriteString("| | # | Chủ đề | Mức | Trạng thái | Sự cố thật |\n|---|---|---|---|---|---|\n")
+		sb.WriteString("| | # | Chủ đề | Mức | Cần | Trạng thái | Sự cố thật |\n|---|---|---|---|---|---|---|\n")
 		for _, t := range list {
 			if t.Group != g {
 				continue
@@ -192,8 +193,8 @@ func writePlan(list []topics.Topic, cases []topics.Case) error {
 			if t.Status == "done" {
 				box = "[x]"
 			}
-			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s | %s |\n",
-				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, t.Status, caseLinks(cases, t.ID)))
+			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s | %s | %s |\n",
+				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, tagCell(t), t.Status, caseLinks(cases, t.ID)))
 		}
 		sb.WriteString("\n")
 	}
@@ -203,4 +204,17 @@ func writePlan(list []topics.Topic, cases []topics.Case) error {
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "lỗi:", err)
 	os.Exit(1)
+}
+
+// tagCell in các tag của chủ đề, thêm 🐳 nếu cần Docker.
+func tagCell(t topics.Topic) string {
+	parts := make([]string, len(t.Tags))
+	for i, tag := range t.Tags {
+		parts[i] = "`" + tag + "`"
+	}
+	cell := strings.Join(parts, " ")
+	if t.NeedsDocker() {
+		cell = "🐳 " + cell
+	}
+	return cell
 }

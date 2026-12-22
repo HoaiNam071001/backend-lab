@@ -12,7 +12,49 @@ import (
 
 type Topic struct {
 	ID, Slug, Group, Level, Title, Goal string
-	Status                              string // todo | doing | done
+	Tags                                []string // thứ cần để chạy bài, xem Tags bên dưới
+	Status                              string   // todo | doing | done
+}
+
+// TagInfo mô tả một tag. Docker = cần chạy bằng Docker (make up...).
+type TagInfo struct {
+	Key    string `json:"key"`
+	Label  string `json:"label"`
+	Docker bool   `json:"docker"`
+	Help   string `json:"help"`
+}
+
+// Tags là danh sách tag hợp lệ, theo thứ tự hiển thị.
+var Tags = []TagInfo{
+	{"go", "Go", false, "Chỉ cần Go, không cần Docker"},
+	{"postgres", "Postgres", true, "Cần Postgres: make up"},
+	{"redis", "Redis", true, "Cần Redis: make up"},
+	{"kafka", "Kafka", true, "Cần Kafka: make up-kafka"},
+	{"toxiproxy", "Toxiproxy", true, "Giả lập mạng lỗi: make up-chaos"},
+	{"jaeger", "Jaeger", true, "Xem trace: make up-obs"},
+	{"pprof", "pprof", false, "Profiling có sẵn trong Go"},
+	{"k6", "k6", false, "Load test, cài bằng brew install k6"},
+}
+
+// NeedsDocker cho biết chủ đề có cần dịch vụ chạy bằng Docker không.
+func (t Topic) NeedsDocker() bool {
+	for _, tag := range t.Tags {
+		for _, info := range Tags {
+			if info.Key == tag && info.Docker {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func validTag(tag string) bool {
+	for _, info := range Tags {
+		if info.Key == tag {
+			return true
+		}
+	}
+	return false
 }
 
 // Dir là thư mục của chủ đề, tính từ gốc repo.
@@ -46,11 +88,24 @@ func Load(root string) ([]Topic, error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		p := strings.SplitN(line, "|", 6)
-		if len(p) != 6 {
-			return nil, fmt.Errorf("dòng sai định dạng: %q", line)
+		p := strings.SplitN(line, "|", 7)
+		if len(p) != 7 {
+			return nil, fmt.Errorf("dòng sai định dạng (cần id|slug|group|level|tags|title|goal): %q", line)
 		}
-		t := Topic{ID: p[0], Slug: p[1], Group: p[2], Level: p[3], Title: p[4], Goal: p[5]}
+		t := Topic{ID: p[0], Slug: p[1], Group: p[2], Level: p[3], Title: p[5], Goal: p[6]}
+		for _, tag := range strings.Split(p[4], ",") {
+			tag = strings.TrimSpace(tag)
+			if tag == "" {
+				continue
+			}
+			if !validTag(tag) {
+				return nil, fmt.Errorf("chủ đề %s: tag không biết %q (xem topics.Tags)", t.ID, tag)
+			}
+			t.Tags = append(t.Tags, tag)
+		}
+		if len(t.Tags) == 0 {
+			return nil, fmt.Errorf("chủ đề %s: chưa có tag", t.ID)
+		}
 		t.Status = ReadStatus(root, t)
 		out = append(out, t)
 	}

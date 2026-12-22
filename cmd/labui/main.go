@@ -56,6 +56,7 @@ func main() {
 	mux.HandleFunc("GET /api/topics/{id}", s.handleTopic)
 	mux.HandleFunc("GET /api/run", s.handleRun)
 	mux.HandleFunc("GET /api/cases", s.handleCases)
+	mux.HandleFunc("GET /api/tags", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, topics.Tags) })
 	mux.Handle("/", spa())
 
 	log.Printf("labui: http://%s", *addr)
@@ -95,16 +96,26 @@ func (s *server) handleEnv(w http.ResponseWriter, r *http.Request) {
 // ---------- /api/topics ----------
 
 type topicSummary struct {
-	ID          string `json:"id"`
-	Slug        string `json:"slug"`
-	Group       string `json:"group"`
-	GroupTitle  string `json:"groupTitle"`
-	Level       string `json:"level"`
-	Title       string `json:"title"`
-	Goal        string `json:"goal"`
-	Status      string `json:"status"`
-	Experiments int    `json:"experiments"`
-	Cases       int    `json:"cases"`
+	ID          string   `json:"id"`
+	Slug        string   `json:"slug"`
+	Group       string   `json:"group"`
+	GroupTitle  string   `json:"groupTitle"`
+	Level       string   `json:"level"`
+	Title       string   `json:"title"`
+	Goal        string   `json:"goal"`
+	Status      string   `json:"status"`
+	Tags        []string `json:"tags"`
+	Docker      bool     `json:"docker"`
+	Experiments int      `json:"experiments"`
+	Cases       int      `json:"cases"`
+}
+
+func summarize(t topics.Topic, experiments, cases int) topicSummary {
+	return topicSummary{
+		ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
+		Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status,
+		Tags: t.Tags, Docker: t.NeedsDocker(), Experiments: experiments, Cases: cases,
+	}
 }
 
 func (s *server) handleTopics(w http.ResponseWriter, r *http.Request) {
@@ -121,11 +132,7 @@ func (s *server) handleTopics(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]topicSummary, 0, len(list))
 	for _, t := range list {
-		out = append(out, topicSummary{
-			ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
-			Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Experiments: counts[t.ID],
-			Cases: len(topics.CasesFor(cases, t.ID)),
-		})
+		out = append(out, summarize(t, counts[t.ID], len(topics.CasesFor(cases, t.ID))))
 	}
 	writeJSON(w, 200, out)
 }
@@ -197,10 +204,7 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 		exps = append(exps, v)
 	}
 	writeJSON(w, 200, map[string]any{
-		"topic": topicSummary{
-			ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
-			Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Experiments: len(exps), Cases: len(cases),
-		},
+		"topic":       summarize(t, len(exps), len(cases)),
 		"cases":       cases,
 		"readme":      readme,
 		"notes":       readFile("NOTES.md"),
