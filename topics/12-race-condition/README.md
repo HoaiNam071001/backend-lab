@@ -1,4 +1,4 @@
-<!-- status: doing -->
+<!-- status: done -->
 # 12. Race condition
 
 - Nhóm: Concurrency trong Go
@@ -13,8 +13,8 @@ Tái hiện bằng nhiều goroutine, bắt bằng go test -race, sửa bằng m
 - [x] Thí nghiệm chạy trên giao diện: `experiment.go` (naive và các bản sửa là các variant)
 - [x] Test chứng minh: `experiment_test.go`
 - [x] Nhiều cách sửa (xem các variant)
-- [ ] Đo trước và sau (benchmark, load test, hoặc EXPLAIN), ghi số liệu vào NOTES.md
-- [ ] Điền NOTES.md: vấn đề, các cách đã thử, cách chọn và vì sao, đánh đổi
+- [x] Đo trước và sau (benchmark, load test, hoặc EXPLAIN), ghi số liệu vào NOTES.md
+- [x] Điền NOTES.md: vấn đề, các cách đã thử, cách chọn và vì sao, đánh đổi
 
 ## Xong khi
 

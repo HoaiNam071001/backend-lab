@@ -3,6 +3,13 @@ import { fetchEnv, type ProbeStatus } from "./api";
 import TopicList from "./TopicList";
 import TopicView from "./TopicView";
 import CaseList from "./CaseList";
+import { useTheme, type Theme } from "./theme";
+
+const themes: { key: Theme; icon: string; label: string }[] = [
+  { key: "light", icon: "☀", label: "Sáng" },
+  { key: "system", icon: "◐", label: "Theo hệ thống" },
+  { key: "dark", icon: "☾", label: "Tối" },
+];
 
 // Định tuyến bằng hash: #/ là danh sách, #/topic/12 là một chủ đề.
 function useRoute(): string {
@@ -18,6 +25,7 @@ function useRoute(): string {
 export default function App() {
   const route = useRoute();
   const [probes, setProbes] = useState<ProbeStatus[]>([]);
+  const [theme, setTheme] = useTheme();
 
   useEffect(() => {
     fetchEnv()
@@ -25,7 +33,8 @@ export default function App() {
       .catch(() => setProbes([]));
   }, [route]);
 
-  const m = route.match(/^\/topic\/([^/]+)/);
+  // #/topic/12, #/topic/12/shared-counter, #/topic/12/shared-counter/3 (bước 3)
+  const m = route.match(/^\/topic\/([^/]+)(?:\/([^/]+))?(?:\/(\d+))?/);
   const down = probes.filter((p) => !p.ok);
 
   return (
@@ -47,14 +56,29 @@ export default function App() {
             {p.name}: {p.ok ? "sẵn sàng" : "chưa chạy"}
           </span>
         ))}
+        <div className="seg theme-switch" role="group" aria-label="Giao diện">
+          {themes.map((t) => (
+            <button
+              key={t.key}
+              className={theme === t.key ? "active" : ""}
+              onClick={() => setTheme(t.key)}
+              title={t.label}
+              aria-label={t.label}
+              aria-pressed={theme === t.key}
+            >
+              {t.icon}
+            </button>
+          ))}
+        </div>
       </header>
-      {down.length > 0 && (
+      {/* Ở trang chủ đề, chỉ thí nghiệm nào cần Postgres mới báo, nên không hiện dải cảnh báo chung. */}
+      {down.length > 0 && !m && (
         <div className="banner">
           {down.map((p) => p.name).join(", ")} chưa kết nối được. Chạy <code>make up</code> rồi tải lại trang. Các thí nghiệm
           cần nó sẽ bị khóa.
         </div>
       )}
-      <main>{m ? <TopicView id={m[1]} /> : route.startsWith("/cases") ? <CaseList /> : <TopicList />}</main>
+      <main>{m ? <TopicView id={m[1]} expId={m[2]} step={m[3] ? Number(m[3]) - 1 : 0} /> : route.startsWith("/cases") ? <CaseList /> : <TopicList />}</main>
     </div>
   );
 }

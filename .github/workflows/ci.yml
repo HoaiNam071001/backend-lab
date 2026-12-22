@@ -33,9 +33,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # Chưa có go.sum trong repo. Sau khi chạy `go mod tidy` ở máy bạn và commit go.mod, go.sum
-      # thì có thể xóa bước này.
-      - run: go mod tidy
       - name: Kiểm tra PLAN.md khớp topics.txt
         run: |
           go run ./scripts/gen

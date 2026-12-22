@@ -149,9 +149,11 @@ func (s *server) handleCases(w http.ResponseWriter, r *http.Request) {
 type experimentView struct {
 	ID          string        `json:"id"`
 	Title       string        `json:"title"`
+	Badge       string        `json:"badge,omitempty"`
 	Description string        `json:"description"`
 	Params      []lab.Param   `json:"params"`
 	Variants    []lab.Variant `json:"variants"`
+	Lesson      *lab.Lesson   `json:"lesson,omitempty"`
 	Available   bool          `json:"available"`
 	Unavailable string        `json:"unavailable,omitempty"`
 }
@@ -184,7 +186,7 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 
 	exps := []experimentView{}
 	for _, e := range lab.ByTopic(t.ID) {
-		v := experimentView{ID: e.ID, Title: e.Title, Description: e.Description, Params: e.Params, Variants: e.Variants, Available: true}
+		v := experimentView{ID: e.ID, Title: e.Title, Badge: e.Badge, Description: e.Description, Params: e.Params, Variants: e.Variants, Lesson: e.Lesson, Available: true}
 		for _, need := range e.Needs {
 			if err := lab.Probe(r.Context(), need); err != nil {
 				v.Available = false

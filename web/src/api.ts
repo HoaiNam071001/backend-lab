@@ -36,14 +36,24 @@ export interface Variant {
   label: string;
   kind: "naive" | "solution";
   help?: string;
+  explain?: string; // markdown: code rút gọn và giải thích
+}
+
+export interface Lesson {
+  problem: string;
+  invariant?: string;
+  compare?: string;
+  takeaways?: string;
 }
 
 export interface ExperimentInfo {
   id: string;
   title: string;
+  badge?: string;
   description: string;
   params: Param[];
   variants: Variant[];
+  lesson?: Lesson;
   available: boolean;
   unavailable?: string;
 }

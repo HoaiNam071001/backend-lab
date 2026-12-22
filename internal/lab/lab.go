@@ -4,7 +4,10 @@ package lab
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
+	"path"
 	"sort"
 	"sync"
 	"time"
@@ -26,6 +29,16 @@ type Variant struct {
 	Label string `json:"label"`
 	Kind  string `json:"kind"`
 	Help  string `json:"help,omitempty"`
+	// Explain là markdown: code rút gọn, vì sao cách này sai hoặc đúng, ưu nhược, khi nào dùng.
+	Explain string `json:"explain,omitempty"`
+}
+
+// Lesson là phần bài học hiển thị theo từng bước trên giao diện. Mọi trường là markdown.
+type Lesson struct {
+	Problem   string `json:"problem"`             // vấn đề là gì, ví dụ ngoài đời
+	Invariant string `json:"invariant,omitempty"` // điều phải luôn đúng; thí nghiệm kiểm tra điều này
+	Compare   string `json:"compare,omitempty"`   // đọc bảng so sánh thế nào
+	Takeaways string `json:"takeaways,omitempty"` // chọn cách nào, giới hạn, câu hỏi phỏng vấn
 }
 
 // Metric là một số liệu trong kết quả. Bad=true để giao diện tô đỏ.
@@ -83,11 +96,14 @@ func (e *Emitter) Done()                    { e.emit(Event{Type: "done"}) }
 type Experiment struct {
 	Topic       string // ID chủ đề, ví dụ "12"
 	ID          string // duy nhất trong chủ đề
+	Order       int    // thứ tự trong chủ đề (bài cơ bản trước, mở rộng sau); bằng nhau thì xếp theo ID
+	Badge       string // nhãn ngắn trên giao diện, ví dụ "Cơ bản", "Điểm yếu của mutex"
 	Title       string
 	Description string
 	Needs       []string // tên probe cần có, ví dụ "postgres"
 	Params      []Param
 	Variants    []Variant
+	Lesson      *Lesson // không bắt buộc; có thì giao diện kể theo từng bước
 	Run         func(ctx context.Context, variant string, params map[string]int, em *Emitter) (Result, error)
 }
 
@@ -138,7 +154,7 @@ func Register(e *Experiment) {
 	exps[key] = e
 }
 
-// ByTopic trả các experiment của một chủ đề, theo thứ tự ID.
+// ByTopic trả các experiment của một chủ đề, theo Order rồi ID.
 func ByTopic(topic string) []*Experiment {
 	mu.RLock()
 	defer mu.RUnlock()
@@ -148,7 +164,12 @@ func ByTopic(topic string) []*Experiment {
 			out = append(out, e)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Order != out[j].Order {
+			return out[i].Order < out[j].Order
+		}
+		return out[i].ID < out[j].ID
+	})
 	return out
 }
 
@@ -198,4 +219,35 @@ func ProbeNames() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// WithLesson nạp bài học từ thư mục dir trong fsys rồi trả lại e, để dùng ngay trong Register:
+//
+//	problem.md, invariant.md, compare.md, takeaways.md: các bước chung
+//	<variant-id>.md: giải thích từng cách làm
+//
+// File nào thiếu thì bỏ qua. File có mà đọc lỗi thì panic, vì đây là lỗi lúc build.
+func WithLesson(e *Experiment, fsys fs.FS, dir string) *Experiment {
+	read := func(name string) string {
+		b, err := fs.ReadFile(fsys, path.Join(dir, name+".md"))
+		if errors.Is(err, fs.ErrNotExist) {
+			return ""
+		}
+		if err != nil {
+			panic(fmt.Sprintf("lab: đọc bài học %s/%s: %v", e.Topic, name, err))
+		}
+		return string(b)
+	}
+	e.Lesson = &Lesson{
+		Problem:   read("problem"),
+		Invariant: read("invariant"),
+		Compare:   read("compare"),
+		Takeaways: read("takeaways"),
+	}
+	for i := range e.Variants {
+		if x := read(e.Variants[i].ID); x != "" {
+			e.Variants[i].Explain = x
+		}
+	}
+	return e
 }

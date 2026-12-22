@@ -2,7 +2,7 @@
 
 File này được sinh tự động từ `docs/topics.txt`. Đừng sửa tay, chạy `make gen`.
 
-Tiến độ: **0/55** chủ đề xong.
+Tiến độ: **1/55** chủ đề xong.
 
 Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề.
 
@@ -34,7 +34,7 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 
 | | # | Chủ đề | Mức | Trạng thái | Sự cố thật |
 |---|---|---|---|---|---|
-| [ ] | 12 | [Race condition](../topics/12-race-condition/README.md) | medium | doing | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
+| [x] | 12 | [Race condition](../topics/12-race-condition/README.md) | medium | done | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
 | [ ] | 13 | [Lock bi quan vs lạc quan](../topics/13-pessimistic-vs-optimistic/README.md) | medium | todo |  |
 | [ ] | 14 | [Worker pool và backpressure](../topics/14-worker-pool-backpressure/README.md) | medium | todo |  |
 | [ ] | 15 | [Rò rỉ goroutine](../topics/15-goroutine-leak/README.md) | hard | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |

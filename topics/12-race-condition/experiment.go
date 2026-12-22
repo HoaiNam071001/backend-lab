@@ -3,6 +3,7 @@ package racecondition
 
 import (
 	"context"
+	"embed"
 	"fmt"
 	"runtime"
 	"sync"
@@ -12,10 +13,15 @@ import (
 	"github.com/HoaiNam071001/backend-lab/internal/lab"
 )
 
+//go:embed lesson
+var lessonFS embed.FS
+
 func init() {
-	lab.Register(&lab.Experiment{
+	lab.Register(lab.WithLesson(&lab.Experiment{
 		Topic: "12",
 		ID:    "shared-counter",
+		Order: 1,
+		Badge: "Cơ bản",
 		Title: "Bộ đếm dùng chung",
 		Description: "N goroutine, mỗi goroutine tăng bộ đếm M lần. Kết quả đúng phải bằng N×M. " +
 			"Bản naive đọc rồi ghi không đồng bộ nên mất cập nhật.",
@@ -25,14 +31,14 @@ func init() {
 			{Key: "widen", Label: "Mở rộng cửa sổ race (1 = có)", Help: "Nhường CPU giữa lúc đọc và lúc ghi để lỗi lộ rõ hơn. Bản đúng vẫn phải đúng.", Default: 1, Min: 0, Max: 1},
 		},
 		Variants: []lab.Variant{
-			{ID: "naive", Label: "Naive: đọc rồi ghi", Kind: "naive", Help: "tmp := c; c = tmp+1, không đồng bộ"},
+			{ID: "naive", Label: "Đọc rồi ghi, không khóa", Kind: "naive", Help: "tmp := c; c = tmp+1, không đồng bộ"},
 			{ID: "mutex", Label: "sync.Mutex", Kind: "solution"},
 			{ID: "atomic", Label: "atomic.AddInt64", Kind: "solution", Help: "Một lệnh nguyên tử, không có khoảng đọc-ghi để mở rộng"},
 			{ID: "cas", Label: "CompareAndSwap (lạc quan)", Kind: "solution", Help: "Thử lại khi người khác đã đổi giá trị"},
 			{ID: "channel", Label: "Một goroutine sở hữu (channel)", Kind: "solution", Help: "Chỉ một goroutine được đụng vào dữ liệu"},
 		},
 		Run: run,
-	})
+	}, lessonFS, "lesson"))
 }
 
 func run(ctx context.Context, variant string, p map[string]int, em *lab.Emitter) (lab.Result, error) {

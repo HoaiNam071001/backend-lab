@@ -6,7 +6,7 @@ Bỏ qua phần cơ bản (REST, CRUD, JWT, Docker...). Chỉ làm những thứ
 
 ## Bắt đầu
 
-Cần: Go 1.24+, Docker.
+Cần: Go 1.25+, Docker.
 
 ```bash
 go mod tidy    # lần đầu: tải pgx, tạo go.sum rồi commit go.mod và go.sum
@@ -60,6 +60,9 @@ Thêm thí nghiệm cho một chủ đề:
 1. Tạo `topics/NN-slug/experiment.go`, gọi `lab.Register(&lab.Experiment{...})` trong `init()`. Xem `topics/12-race-condition/experiment.go` làm mẫu.
 2. Import package đó (blank import) trong `cmd/labui/main.go`.
 3. Mỗi `Variant` có `Kind` là `naive` hoặc `solution`. `Run` trả `lab.Result` với `OK` là bất biến của bài toán còn đúng không, kèm danh sách số liệu.
+4. Viết bài học trong `topics/NN-slug/lesson/`, mỗi bước một file markdown: `problem.md` (vấn đề), `invariant.md` (điều phải luôn đúng), `<variant-id>.md` (code rút gọn và giải thích từng cách), `compare.md`, `takeaways.md`. Nhúng bằng `//go:embed lesson` rồi bọc `lab.WithLesson(...)` quanh experiment, xem chủ đề 12.
+
+Giao diện hiện mỗi thí nghiệm thành các bước: Vấn đề → Code lỗi → từng cách sửa → So sánh → Kết luận. Mỗi bước có nút chạy thật.
 
 Server chỉ chạy một thí nghiệm một lúc để số đo không nhiễu nhau.
 
