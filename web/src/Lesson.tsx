@@ -68,7 +68,8 @@ export default function Lesson({ topic, exp, initialStep, next }: Props) {
         })}
       </ol>
 
-      <div className="step-body">
+      {/* key theo bước: nếu không, Timeline của bước trước được dùng lại và giữ nhịp đang xem, vượt quá timeline mới thì crash. */}
+      <div className="step-body" key={i}>
         <div className="step-kicker">
           Bước {i + 1}/{steps.length}
         </div>
