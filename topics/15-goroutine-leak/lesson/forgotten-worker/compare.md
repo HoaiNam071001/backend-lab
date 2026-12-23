@@ -1,0 +1,1 @@
+Cả ba bản đều làm đủ 2.000 việc. Tăng **Số batch** gấp đôi thì số goroutine rò của bản đầu cũng tăng gấp đôi. Rò rỉ **tỉ lệ với số lần gọi** là dấu hiệu chắc chắn nhất để phân biệt với việc đang bận bình thường.

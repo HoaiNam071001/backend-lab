@@ -280,6 +280,10 @@ h2 {
   color: var(--ok);
   border-color: var(--ok);
 }
+.badge-prepared {
+  color: var(--k-write);
+  border-color: var(--k-write);
+}
 .badge.kind-naive {
   color: var(--bad);
   border-color: var(--bad);
@@ -1243,6 +1247,9 @@ body {
 }
 .tag-k6 {
   --tag: #7d64ff;
+}
+.tag-prepared {
+  --tag: var(--k-write);
 }
 .tag-no-docker {
   --tag: var(--ok);

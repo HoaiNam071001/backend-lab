@@ -13,6 +13,15 @@ export function useTagInfo(): TagInfo[] {
   return tags;
 }
 
+// PreparedBadge đánh dấu chủ đề đã soạn sẵn bài học. Khác với trạng thái học (Chưa làm, Đang học, Xong).
+export function PreparedBadge() {
+  return (
+    <span className="badge badge-prepared" title="Đã soạn sẵn bài học, thí nghiệm và số đo">
+      📘 Đã soạn
+    </span>
+  );
+}
+
 // TagChips hiện các tag của một chủ đề, thêm 🐳 nếu cần Docker.
 export function TagChips({ tags, docker, info }: { tags: string[]; docker: boolean; info: TagInfo[] }) {
   return (

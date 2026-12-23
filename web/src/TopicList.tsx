@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchTopics, type TopicSummary } from "./api";
 import { usePins } from "./pins";
-import { TagChips, useTagInfo } from "./Tags";
+import { PreparedBadge, TagChips, useTagInfo } from "./Tags";
 import type { TagInfo } from "./api";
 
 const statusLabel: Record<string, string> = { todo: "Chưa làm", doing: "Đang học", done: "Xong" };
 type SortMode = "priority" | "group";
 const SORT_KEY = "backend-lab:sort";
 const TAG_KEY = "backend-lab:tag";
+const PREP_KEY = "backend-lab:prepared";
+type PrepFilter = "" | "yes" | "no";
 // Bộ lọc: "" = tất cả, "no-docker" = không cần Docker, còn lại là một tag.
 const NO_DOCKER = "no-docker";
 
@@ -24,10 +26,15 @@ export default function TopicList() {
   const [onlyRunnable, setOnlyRunnable] = useState(false);
   const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem(SORT_KEY) === "group" ? "group" : "priority"));
   const [tag, setTag] = useState(() => localStorage.getItem(TAG_KEY) ?? "");
+  const [prep, setPrep] = useState<PrepFilter>(() => {
+    const v = localStorage.getItem(PREP_KEY);
+    return v === "yes" || v === "no" ? v : "";
+  });
   const pins = usePins();
   const tagInfo = useTagInfo();
 
   useEffect(() => localStorage.setItem(TAG_KEY, tag), [tag]);
+  useEffect(() => localStorage.setItem(PREP_KEY, prep), [prep]);
   useEffect(() => {
     fetchTopics().then(setTopics).catch((e: Error) => setError(e.message));
   }, []);
@@ -37,6 +44,7 @@ export default function TopicList() {
     const list = (topics ?? []).filter(
       (t) =>
         (!onlyRunnable || t.experiments > 0) &&
+        (prep === "" || t.prepared === (prep === "yes")) &&
         (tag === "" || (tag === NO_DOCKER ? !t.docker : t.tags.includes(tag))),
     );
     const byGroup = (items: TopicSummary[]) => {
@@ -62,13 +70,14 @@ export default function TopicList() {
     if (doing.length) out.push({ key: "doing", title: "Đang học", hint: "đổi status: doing trong README của chủ đề", items: doing });
     if (done.length) out.push({ key: "done", title: "✓ Đã xong", items: done });
     return [...out, ...byGroup(rest)];
-  }, [topics, onlyRunnable, sort, tag, pins.list]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [topics, onlyRunnable, sort, tag, prep, pins.list]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <p className="error page">Không tải được danh sách: {error}</p>;
   if (!topics) return <p className="muted page">Đang tải...</p>;
 
   const done = topics.filter((t) => t.status === "done").length;
   const doingN = topics.filter((t) => t.status === "doing").length;
+  const preparedN = topics.filter((t) => t.prepared).length;
   const pct = Math.round((100 * done) / Math.max(1, topics.length));
 
   return (
@@ -80,7 +89,7 @@ export default function TopicList() {
             <div className="progress-bar" style={{ width: `${pct}%` }} />
           </div>
           <p className="muted small">
-            {done}/{topics.length} xong · {doingN} đang học · {pins.list.length} đã ghim
+            {done}/{topics.length} xong · {doingN} đang học · {preparedN} đã soạn bài · {pins.list.length} đã ghim
           </p>
         </div>
         <div className="list-tools">
@@ -99,6 +108,7 @@ export default function TopicList() {
         </div>
       </div>
 
+      <PreparedFilter topics={topics} value={prep} onChange={setPrep} />
       <TagFilter topics={topics} info={tagInfo} value={tag} onChange={setTag} />
 
       {sections.length === 0 && <p className="muted">Không có chủ đề nào khớp bộ lọc.</p>}
@@ -114,6 +124,39 @@ export default function TopicList() {
             ))}
           </div>
         </section>
+      ))}
+    </div>
+  );
+}
+
+function PreparedFilter({
+  topics,
+  value,
+  onChange,
+}: {
+  topics: TopicSummary[];
+  value: PrepFilter;
+  onChange: (v: PrepFilter) => void;
+}) {
+  const n = topics.filter((t) => t.prepared).length;
+  const opts: { key: PrepFilter; label: string; count: number; help: string }[] = [
+    { key: "", label: "Tất cả", count: topics.length, help: "" },
+    { key: "yes", label: "📘 Đã soạn", count: n, help: "Có sẵn bài học, thí nghiệm và số đo, mở ra học được ngay" },
+    { key: "no", label: "Chưa soạn", count: topics.length - n, help: "Chưa có bài học hoàn chỉnh" },
+  ];
+  return (
+    <div className="tag-filter" role="group" aria-label="Lọc theo bài soạn">
+      <span className="muted small">Lọc theo bài soạn:</span>
+      {opts.map((o) => (
+        <button
+          key={o.key || "all"}
+          className={`filter-chip ${o.key === "yes" ? "tag-prepared" : ""} ${value === o.key ? "active" : ""}`}
+          onClick={() => onChange(o.key)}
+          title={o.help}
+          aria-pressed={value === o.key}
+        >
+          {o.label} <span className="filter-count">{o.count}</span>
+        </button>
       ))}
     </div>
   );
@@ -166,6 +209,7 @@ function TopicCard({ t, info, pinned, onPin }: { t: TopicSummary; info: TagInfo[
         <span className="card-id">{t.id}</span>
         <span className={`badge level-${t.level}`}>{t.level}</span>
         <span className={`badge status-${t.status}`}>{statusLabel[t.status] ?? t.status}</span>
+        {t.prepared && <PreparedBadge />}
         <button
           className={`pin ${pinned ? "on" : ""}`}
           title={pinned ? "Bỏ ghim" : "Ghim lên đầu"}

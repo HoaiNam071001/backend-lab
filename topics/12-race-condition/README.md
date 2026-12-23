@@ -1,4 +1,5 @@
 <!-- status: done -->
+<!-- prepared: yes -->
 # 12. Race condition
 
 - Nhóm: Concurrency trong Go

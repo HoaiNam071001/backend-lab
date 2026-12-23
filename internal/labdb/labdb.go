@@ -61,6 +61,64 @@ func Open(ctx context.Context, maxConns int32) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
+// Sandbox dựng một schema sạch tên lab_<topic> cho một lần chạy thí nghiệm và mở pool có search_path
+// trỏ vào đó, nên các chủ đề không đụng bảng của nhau. tune (có thể nil) chỉnh cấu hình pool trước khi mở.
+// Gọi cleanup khi xong để đóng pool và xóa schema.
+func Sandbox(ctx context.Context, topic string, maxConns int32, tune func(*pgxpool.Config)) (pool *pgxpool.Pool, cleanup func(), err error) {
+	admin, err := Open(ctx, 1)
+	if err != nil {
+		return nil, nil, err
+	}
+	schema := "lab_" + topic
+	drop := "DROP SCHEMA IF EXISTS " + schema + " CASCADE"
+	if _, err := admin.Exec(ctx, drop+"; CREATE SCHEMA "+schema); err != nil {
+		admin.Close()
+		return nil, nil, fmt.Errorf("tạo schema %s: %w", schema, err)
+	}
+	dropSchema := func() {
+		// Context riêng: ctx của lần chạy có thể đã bị hủy nhưng vẫn phải dọn.
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_, _ = admin.Exec(ctx, drop)
+		admin.Close()
+	}
+	cfg, err := pgxpool.ParseConfig(URL())
+	if err != nil {
+		dropSchema()
+		return nil, nil, err
+	}
+	cfg.MaxConns = maxConns
+	cfg.ConnConfig.RuntimeParams["search_path"] = schema
+	if tune != nil {
+		tune(cfg)
+	}
+	pool, err = pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		dropSchema()
+		return nil, nil, err
+	}
+	return pool, func() { pool.Close(); dropSchema() }, nil
+}
+
+// Warm mở sẵn n connection rồi trả lại pool, để thời gian kết nối (vài ms đến vài chục ms mỗi cái)
+// không lẫn vào số đo và không làm lệch nhịp các transaction cần chạy cùng lúc.
+func Warm(ctx context.Context, pool *pgxpool.Pool, n int) error {
+	conns := make([]*pgxpool.Conn, 0, n)
+	defer func() {
+		for _, c := range conns {
+			c.Release()
+		}
+	}()
+	for range n {
+		c, err := pool.Acquire(ctx)
+		if err != nil {
+			return err
+		}
+		conns = append(conns, c)
+	}
+	return nil
+}
+
 // TestPool mở pool cho test. Bỏ qua test nếu không có Postgres để `go test ./...`
 // vẫn chạy được khi chưa bật docker. Pool tự đóng khi test kết thúc.
 func TestPool(t testing.TB, maxConns int32) *pgxpool.Pool {

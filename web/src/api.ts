@@ -7,6 +7,7 @@ export interface TopicSummary {
   title: string;
   goal: string;
   status: "todo" | "doing" | "done" | string;
+  prepared: boolean; // đã soạn sẵn bài học, không liên quan tới status
   tags: string[];
   docker: boolean; // cần dịch vụ chạy bằng Docker
   experiments: number;

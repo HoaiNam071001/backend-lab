@@ -49,11 +49,13 @@ Mở repo bằng VS Code sẽ được gợi ý cài extension. `F5` để debug
 5. Đo trước và sau, ghi số liệu vào `NOTES.md`.
 6. Đổi status thành `done`, chạy `make gen`, commit.
 
+Một số chủ đề đã được soạn sẵn thí nghiệm, bài học và số đo, đánh dấu bằng dòng `<!-- prepared: yes -->` ở đầu README (cột **Bài soạn** trong PLAN.md, nhãn và bộ lọc "Đã soạn" trên giao diện). Dấu này tách khỏi status: bài đã soạn vẫn là `todo` cho tới khi bạn học xong. Với các bài đó, học trên giao diện rồi làm phần "Bạn tự làm" trong README của chủ đề.
+
 Mỗi chủ đề là một thư mục độc lập, import helper dùng chung từ `internal/labdb`.
 
 ## Giao diện thí nghiệm
 
-Mỗi chủ đề có thể đăng ký thí nghiệm để chạy và xem trên giao diện: chỉnh tham số, chạy bản naive và các bản sửa, xem bảng so sánh số liệu và log theo thời gian. Hai chủ đề mẫu đã có: `12-race-condition` (chạy được ngay) và `05-isolation-levels` (cần `make up`).
+Mỗi chủ đề có thể đăng ký thí nghiệm để chạy và xem trên giao diện: chỉnh tham số, chạy bản naive và các bản sửa, xem bảng so sánh số liệu và log theo thời gian. Xem mẫu: `12-race-condition`, `14-worker-pool-backpressure` (chạy được ngay) và `06-deadlock` (cần `make up`).
 
 Thêm thí nghiệm cho một chủ đề:
 

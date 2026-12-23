@@ -167,16 +167,20 @@ func writeCases(list []topics.Topic, cases []topics.Case) error {
 
 func writePlan(list []topics.Topic, cases []topics.Case) error {
 	var sb strings.Builder
-	done := 0
+	done, prepared := 0, 0
 	for _, t := range list {
+		if t.Prepared {
+			prepared++
+		}
 		if t.Status == "done" {
 			done++
 		}
 	}
 	sb.WriteString("# Kế hoạch\n\n")
 	sb.WriteString("File này được sinh tự động từ `docs/topics.txt`. Đừng sửa tay, chạy `make gen`.\n\n")
-	sb.WriteString(fmt.Sprintf("Tiến độ: **%d/%d** chủ đề xong.\n\n", done, len(list)))
-	sb.WriteString("Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề.\n\n")
+	sb.WriteString(fmt.Sprintf("Tiến độ: **%d/%d** chủ đề xong. Đã soạn sẵn bài học: **%d/%d**.\n\n", done, len(list), prepared, len(list)))
+	sb.WriteString("Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề. ")
+	sb.WriteString("Dòng `<!-- prepared: yes -->` (cột **Bài soạn**) nghĩa là đã có sẵn thí nghiệm và bài học, không liên quan tới việc bạn đã học hay chưa.\n\n")
 	sb.WriteString("## Thứ tự nên làm trước\n\n")
 	sb.WriteString("`05` isolation level, `06` deadlock, `12` race condition, `13` lock bi quan và lạc quan, `19` idempotency key, `23` outbox, `31` cache stampede. ")
 	sb.WriteString("Đây là bộ hay gặp nhất khi phỏng vấn backend và hay gây lỗi thật nhất ở production.\n\n")
@@ -184,7 +188,7 @@ func writePlan(list []topics.Topic, cases []topics.Case) error {
 	sb.WriteString("Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STUDIES.md](CASE_STUDIES.md). Công nghệ nên học: [TECH.md](TECH.md).\n\n")
 	for _, g := range topics.GroupOrder {
 		sb.WriteString("## " + topics.GroupTitle[g] + "\n\n")
-		sb.WriteString("| | # | Chủ đề | Mức | Cần | Trạng thái | Sự cố thật |\n|---|---|---|---|---|---|---|\n")
+		sb.WriteString("| | # | Chủ đề | Mức | Cần | Bài soạn | Trạng thái | Sự cố thật |\n|---|---|---|---|---|---|---|---|\n")
 		for _, t := range list {
 			if t.Group != g {
 				continue
@@ -193,8 +197,12 @@ func writePlan(list []topics.Topic, cases []topics.Case) error {
 			if t.Status == "done" {
 				box = "[x]"
 			}
-			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s | %s | %s |\n",
-				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, tagCell(t), t.Status, caseLinks(cases, t.ID)))
+			ready := ""
+			if t.Prepared {
+				ready = "📘 đã soạn"
+			}
+			sb.WriteString(fmt.Sprintf("| %s | %s | [%s](../%s/README.md) | %s | %s | %s | %s | %s |\n",
+				box, t.ID, t.Title, filepath.ToSlash(t.Dir()), t.Level, tagCell(t), ready, t.Status, caseLinks(cases, t.ID)))
 		}
 		sb.WriteString("\n")
 	}

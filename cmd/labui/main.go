@@ -29,8 +29,18 @@ import (
 	"github.com/HoaiNam071001/backend-lab/web"
 
 	// Mỗi chủ đề có experiment thì import ở đây (blank import để chạy init()).
+	_ "github.com/HoaiNam071001/backend-lab/topics/01-pool-exhaustion"
+	_ "github.com/HoaiNam071001/backend-lab/topics/02-explain-analyze-index"
+	_ "github.com/HoaiNam071001/backend-lab/topics/03-n-plus-one"
+	_ "github.com/HoaiNam071001/backend-lab/topics/04-cursor-pagination"
 	_ "github.com/HoaiNam071001/backend-lab/topics/05-isolation-levels"
+	_ "github.com/HoaiNam071001/backend-lab/topics/06-deadlock"
+	_ "github.com/HoaiNam071001/backend-lab/topics/09-skip-locked-queue"
 	_ "github.com/HoaiNam071001/backend-lab/topics/12-race-condition"
+	_ "github.com/HoaiNam071001/backend-lab/topics/13-pessimistic-vs-optimistic"
+	_ "github.com/HoaiNam071001/backend-lab/topics/14-worker-pool-backpressure"
+	_ "github.com/HoaiNam071001/backend-lab/topics/15-goroutine-leak"
+	_ "github.com/HoaiNam071001/backend-lab/topics/16-context-propagation"
 )
 
 const runTimeout = 90 * time.Second
@@ -104,6 +114,7 @@ type topicSummary struct {
 	Title       string   `json:"title"`
 	Goal        string   `json:"goal"`
 	Status      string   `json:"status"`
+	Prepared    bool     `json:"prepared"`
 	Tags        []string `json:"tags"`
 	Docker      bool     `json:"docker"`
 	Experiments int      `json:"experiments"`
@@ -113,7 +124,7 @@ type topicSummary struct {
 func summarize(t topics.Topic, experiments, cases int) topicSummary {
 	return topicSummary{
 		ID: t.ID, Slug: t.Slug, Group: t.Group, GroupTitle: topics.GroupTitle[t.Group],
-		Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status,
+		Level: t.Level, Title: t.Title, Goal: t.Goal, Status: t.Status, Prepared: t.Prepared,
 		Tags: t.Tags, Docker: t.NeedsDocker(), Experiments: experiments, Cases: cases,
 	}
 }
@@ -183,7 +194,7 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 		}
 		return string(b)
 	}
-	readme := topics.StatusRe.ReplaceAllString(readFile("README.md"), "")
+	readme := topics.StripMarks(readFile("README.md"))
 	allCases, err := topics.LoadCases(s.root)
 	if err != nil {
 		writeErr(w, 500, err.Error())
@@ -191,11 +202,22 @@ func (s *server) handleTopic(w http.ResponseWriter, r *http.Request) {
 	}
 	cases := topics.CasesFor(allCases, t.ID)
 
+	// Các bài trong một chủ đề thường cần cùng một dịch vụ: kiểm tra mỗi dịch vụ một lần cho cả trang.
+	probed := map[string]error{}
+	probe := func(ctx context.Context, name string) error {
+		err, ok := probed[name]
+		if !ok {
+			err = lab.Probe(ctx, name)
+			probed[name] = err
+		}
+		return err
+	}
+
 	exps := []experimentView{}
 	for _, e := range lab.ByTopic(t.ID) {
 		v := experimentView{ID: e.ID, Title: e.Title, Badge: e.Badge, Description: e.Description, Params: e.Params, Variants: e.Variants, Lesson: e.Lesson, Available: true}
 		for _, need := range e.Needs {
-			if err := lab.Probe(r.Context(), need); err != nil {
+			if err := probe(r.Context(), need); err != nil {
 				v.Available = false
 				v.Unavailable = fmt.Sprintf("Cần %s: %v. Chạy `make up` rồi tải lại trang.", need, err)
 				break

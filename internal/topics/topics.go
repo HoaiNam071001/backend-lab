@@ -13,7 +13,8 @@ import (
 type Topic struct {
 	ID, Slug, Group, Level, Title, Goal string
 	Tags                                []string // thứ cần để chạy bài, xem Tags bên dưới
-	Status                              string   // todo | doing | done
+	Status                              string   // todo | doing | done: tiến độ học của bạn
+	Prepared                            bool     // đã soạn sẵn bài học và thí nghiệm, không liên quan tới Status
 }
 
 // TagInfo mô tả một tag. Docker = cần chạy bằng Docker (make up...).
@@ -74,6 +75,10 @@ var GroupTitle = map[string]string{
 // StatusRe khớp dòng trạng thái ở đầu README của chủ đề.
 var StatusRe = regexp.MustCompile(`<!--\s*status:\s*(\w+)\s*-->\s*\n?`)
 
+// PreparedRe khớp dòng đánh dấu "bài đã soạn sẵn" ở đầu README. Tách khỏi status vì soạn xong
+// không có nghĩa là đã học. Test trong cmd/labui kiểm tra dấu này khớp với bài học thật có trong code.
+var PreparedRe = regexp.MustCompile(`<!--\s*prepared:\s*yes\s*-->\s*\n?`)
+
 // Load đọc docs/topics.txt dưới root và điền Status từ README (mặc định todo).
 func Load(root string) ([]Topic, error) {
 	f, err := os.Open(filepath.Join(root, "docs", "topics.txt"))
@@ -106,21 +111,28 @@ func Load(root string) ([]Topic, error) {
 		if len(t.Tags) == 0 {
 			return nil, fmt.Errorf("chủ đề %s: chưa có tag", t.ID)
 		}
-		t.Status = ReadStatus(root, t)
+		t.Status, t.Prepared = readMarks(root, t)
 		out = append(out, t)
 	}
 	return out, sc.Err()
 }
 
-func ReadStatus(root string, t Topic) string {
+// readMarks đọc hai dòng đánh dấu ở đầu README của chủ đề.
+func readMarks(root string, t Topic) (status string, prepared bool) {
 	b, err := os.ReadFile(filepath.Join(root, t.Dir(), "README.md"))
 	if err != nil {
-		return "todo"
+		return "todo", false
 	}
+	status = "todo"
 	if m := StatusRe.FindSubmatch(b); m != nil {
-		return string(m[1])
+		status = string(m[1])
 	}
-	return "todo"
+	return status, PreparedRe.Match(b)
+}
+
+// StripMarks bỏ các dòng đánh dấu để hiển thị README.
+func StripMarks(readme string) string {
+	return PreparedRe.ReplaceAllString(StatusRe.ReplaceAllString(readme, ""), "")
 }
 
 // Find tìm chủ đề theo ID.
