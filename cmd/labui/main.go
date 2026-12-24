@@ -50,9 +50,19 @@ import (
 	_ "github.com/HoaiNam071001/backend-lab/topics/19-idempotency-key"
 	_ "github.com/HoaiNam071001/backend-lab/topics/20-retry-backoff-jitter"
 	_ "github.com/HoaiNam071001/backend-lab/topics/21-timeout-circuit-breaker"
+	_ "github.com/HoaiNam071001/backend-lab/topics/35-pprof-profiling"
+	_ "github.com/HoaiNam071001/backend-lab/topics/36-gc-allocation"
+	_ "github.com/HoaiNam071001/backend-lab/topics/37-double-entry-ledger"
+	_ "github.com/HoaiNam071001/backend-lab/topics/40-sharding-consistent-hashing"
+	_ "github.com/HoaiNam071001/backend-lab/topics/42-api-evolution"
 	_ "github.com/HoaiNam071001/backend-lab/topics/44-request-signing-replay"
+	_ "github.com/HoaiNam071001/backend-lab/topics/46-envelope-encryption"
+	_ "github.com/HoaiNam071001/backend-lab/topics/47-audit-log"
+	_ "github.com/HoaiNam071001/backend-lab/topics/51-safe-config-rollout"
+	_ "github.com/HoaiNam071001/backend-lab/topics/52-request-coalescing"
 	_ "github.com/HoaiNam071001/backend-lab/topics/53-stale-writer-generation"
 	_ "github.com/HoaiNam071001/backend-lab/topics/54-load-shedding"
+	_ "github.com/HoaiNam071001/backend-lab/topics/55-independent-observability"
 )
 
 const runTimeout = 90 * time.Second

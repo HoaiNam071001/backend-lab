@@ -2,7 +2,7 @@
 
 File này được sinh tự động từ `docs/topics.txt`. Đừng sửa tay, chạy `make gen`.
 
-Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **23/55**.
+Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **33/55**.
 
 Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề. Dòng `<!-- prepared: yes -->` (cột **Bài soạn**) nghĩa là đã có sẵn thí nghiệm và bài học, không liên quan tới việc bạn đã học hay chưa.
 
@@ -61,7 +61,7 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 29 | [Kafka: thứ tự và partition](../topics/29-kafka-ordering-partitioning/README.md) | hard | 🐳 `kafka` |  | todo |  |
 | [ ] | 30 | [Exactly-once là gì](../topics/30-exactly-once/README.md) | hard | 🐳 `kafka` |  | todo |  |
 | [ ] | 50 | [Failover và split-brain](../topics/50-failover-split-brain/README.md) | hard | 🐳 `postgres` `toxiproxy` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018) |
-| [ ] | 51 | [Rollout cấu hình an toàn](../topics/51-safe-config-rollout/README.md) | hard | `go` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025) |
+| [ ] | 51 | [Rollout cấu hình an toàn](../topics/51-safe-config-rollout/README.md) | hard | `go` | 📘 đã soạn | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025) |
 | [ ] | 53 | [Tiến trình chậm ghi đè dữ liệu mới](../topics/53-stale-writer-generation/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
 | [ ] | 54 | [Load shedding và chống sập dây chuyền](../topics/54-load-shedding/README.md) | hard | `go` | 📘 đã soạn | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-aws-congestion-2025) |
 
@@ -73,22 +73,22 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 32 | [Cache invalidation](../topics/32-cache-invalidation/README.md) | hard | 🐳 `redis` `postgres` |  | todo |  |
 | [ ] | 33 | [Cache penetration và bloom filter](../topics/33-cache-penetration-bloom/README.md) | medium | 🐳 `redis` |  | todo |  |
 | [ ] | 34 | [Load test với k6](../topics/34-load-testing-k6/README.md) | medium | `k6` |  | todo |  |
-| [ ] | 35 | [Profiling với pprof](../topics/35-pprof-profiling/README.md) | medium | `go` `pprof` |  | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
-| [ ] | 36 | [GC và allocation](../topics/36-gc-allocation/README.md) | hard | `go` `pprof` |  | todo |  |
-| [ ] | 52 | [Hot key và request coalescing](../topics/52-request-coalescing/README.md) | hard | `go` |  | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023) |
+| [ ] | 35 | [Profiling với pprof](../topics/35-pprof-profiling/README.md) | medium | `go` `pprof` | 📘 đã soạn | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
+| [ ] | 36 | [GC và allocation](../topics/36-gc-allocation/README.md) | hard | `go` `pprof` | 📘 đã soạn | todo |  |
+| [ ] | 52 | [Hot key và request coalescing](../topics/52-request-coalescing/README.md) | hard | `go` | 📘 đã soạn | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023) |
 
 ## Thiết kế hệ thống
 
 | | # | Chủ đề | Mức | Cần | Bài soạn | Trạng thái | Sự cố thật |
 |---|---|---|---|---|---|---|---|
-| [ ] | 37 | [Ledger bút toán kép](../topics/37-double-entry-ledger/README.md) | hard | 🐳 `postgres` |  | todo |  |
+| [ ] | 37 | [Ledger bút toán kép](../topics/37-double-entry-ledger/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 38 | [Event sourcing và CQRS](../topics/38-event-sourcing-cqrs/README.md) | hard | 🐳 `postgres` |  | todo |  |
 | [ ] | 39 | [Multi-tenancy](../topics/39-multi-tenancy/README.md) | hard | 🐳 `postgres` |  | todo |  |
-| [ ] | 40 | [Sharding và consistent hashing](../topics/40-sharding-consistent-hashing/README.md) | hard | `go` |  | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
+| [ ] | 40 | [Sharding và consistent hashing](../topics/40-sharding-consistent-hashing/README.md) | hard | `go` | 📘 đã soạn | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
 | [ ] | 41 | [Read replica và replication lag](../topics/41-read-replica-lag/README.md) | hard | 🐳 `postgres` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018), [GitLab 2017](CASE_STUDIES.md#gitlab-db-2017) |
-| [ ] | 42 | [Tiến hóa API](../topics/42-api-evolution/README.md) | medium | `go` |  | todo |  |
+| [ ] | 42 | [Tiến hóa API](../topics/42-api-evolution/README.md) | medium | `go` | 📘 đã soạn | todo |  |
 | [ ] | 43 | [Tracing với OpenTelemetry](../topics/43-tracing-otel/README.md) | medium | 🐳 `jaeger` |  | todo |  |
-| [ ] | 55 | [Monitoring độc lập với hệ thống bị giám sát](../topics/55-independent-observability/README.md) | medium | `go` |  | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
+| [ ] | 55 | [Monitoring độc lập với hệ thống bị giám sát](../topics/55-independent-observability/README.md) | medium | `go` | 📘 đã soạn | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
 
 ## Bảo mật mức hệ thống
 
@@ -96,6 +96,6 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 |---|---|---|---|---|---|---|---|
 | [ ] | 44 | [Chữ ký request và chống replay](../topics/44-request-signing-replay/README.md) | medium | `go` | 📘 đã soạn | todo |  |
 | [ ] | 45 | [Thu hồi token ở quy mô lớn](../topics/45-token-revocation/README.md) | hard | 🐳 `redis` |  | todo |  |
-| [ ] | 46 | [Envelope encryption](../topics/46-envelope-encryption/README.md) | hard | `go` |  | todo |  |
-| [ ] | 47 | [Audit log bất biến](../topics/47-audit-log/README.md) | medium | 🐳 `postgres` |  | todo |  |
+| [ ] | 46 | [Envelope encryption](../topics/46-envelope-encryption/README.md) | hard | `go` | 📘 đã soạn | todo |  |
+| [ ] | 47 | [Audit log bất biến](../topics/47-audit-log/README.md) | medium | 🐳 `postgres` | 📘 đã soạn | todo |  |
 
