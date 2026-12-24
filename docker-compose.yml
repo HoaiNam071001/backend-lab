@@ -28,6 +28,8 @@ services:
       - log_min_duration_statement=200
       - -c
       - max_connections=100
+      - -c
+      - max_prepared_transactions=20 # chủ đề 26, mặc định của Postgres là 0 (tắt)
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./deploy/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro

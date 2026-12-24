@@ -2,7 +2,7 @@
 
 File này được sinh tự động từ `docs/topics.txt`. Đừng sửa tay, chạy `make gen`.
 
-Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **33/55**.
+Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **39/55**.
 
 Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề. Dòng `<!-- prepared: yes -->` (cột **Bài soạn**) nghĩa là đã có sẵn thí nghiệm và bài học, không liên quan tới việc bạn đã học hay chưa.
 
@@ -29,7 +29,7 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 09 | [Job queue bằng SKIP LOCKED](../topics/09-skip-locked-queue/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 10 | [Migration không downtime](../topics/10-zero-downtime-migration/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
 | [ ] | 11 | [Partitioning và archiving](../topics/11-partitioning-archiving/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
-| [ ] | 48 | [XID wraparound](../topics/48-xid-wraparound/README.md) | hard | 🐳 `postgres` |  | todo | [Sentry 2015](CASE_STUDIES.md#sentry-xid-2015), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
+| [ ] | 48 | [XID wraparound](../topics/48-xid-wraparound/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Sentry 2015](CASE_STUDIES.md#sentry-xid-2015), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
 | [ ] | 49 | [Backup và khôi phục (PITR)](../topics/49-backup-restore-pitr/README.md) | medium | 🐳 `postgres` |  | todo | [GitLab 2017](CASE_STUDIES.md#gitlab-db-2017) |
 
 ## Concurrency trong Go
@@ -54,10 +54,10 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 22 | [Rate limiter phân tán](../topics/22-distributed-rate-limiter/README.md) | hard | 🐳 `redis` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-aws-congestion-2025) |
 | [ ] | 23 | [Outbox pattern](../topics/23-outbox-pattern/README.md) | hard | 🐳 `postgres` `kafka` |  | todo |  |
 | [ ] | 24 | [Inbox và consumer idempotent](../topics/24-inbox-idempotent-consumer/README.md) | hard | 🐳 `postgres` `kafka` |  | todo |  |
-| [ ] | 25 | [Saga](../topics/25-saga/README.md) | hard | 🐳 `postgres` |  | todo |  |
-| [ ] | 26 | [Two-phase commit](../topics/26-two-phase-commit/README.md) | hard | 🐳 `postgres` |  | todo |  |
+| [ ] | 25 | [Saga](../topics/25-saga/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
+| [ ] | 26 | [Two-phase commit](../topics/26-two-phase-commit/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 27 | [Distributed lock](../topics/27-distributed-lock/README.md) | hard | 🐳 `redis` |  | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
-| [ ] | 28 | [Đối soát dữ liệu](../topics/28-reconciliation/README.md) | medium | 🐳 `postgres` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018) |
+| [ ] | 28 | [Đối soát dữ liệu](../topics/28-reconciliation/README.md) | medium | 🐳 `postgres` | 📘 đã soạn | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018) |
 | [ ] | 29 | [Kafka: thứ tự và partition](../topics/29-kafka-ordering-partitioning/README.md) | hard | 🐳 `kafka` |  | todo |  |
 | [ ] | 30 | [Exactly-once là gì](../topics/30-exactly-once/README.md) | hard | 🐳 `kafka` |  | todo |  |
 | [ ] | 50 | [Failover và split-brain](../topics/50-failover-split-brain/README.md) | hard | 🐳 `postgres` `toxiproxy` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018) |
@@ -82,8 +82,8 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | | # | Chủ đề | Mức | Cần | Bài soạn | Trạng thái | Sự cố thật |
 |---|---|---|---|---|---|---|---|
 | [ ] | 37 | [Ledger bút toán kép](../topics/37-double-entry-ledger/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
-| [ ] | 38 | [Event sourcing và CQRS](../topics/38-event-sourcing-cqrs/README.md) | hard | 🐳 `postgres` |  | todo |  |
-| [ ] | 39 | [Multi-tenancy](../topics/39-multi-tenancy/README.md) | hard | 🐳 `postgres` |  | todo |  |
+| [ ] | 38 | [Event sourcing và CQRS](../topics/38-event-sourcing-cqrs/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
+| [ ] | 39 | [Multi-tenancy](../topics/39-multi-tenancy/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 40 | [Sharding và consistent hashing](../topics/40-sharding-consistent-hashing/README.md) | hard | `go` | 📘 đã soạn | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
 | [ ] | 41 | [Read replica và replication lag](../topics/41-read-replica-lag/README.md) | hard | 🐳 `postgres` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018), [GitLab 2017](CASE_STUDIES.md#gitlab-db-2017) |
 | [ ] | 42 | [Tiến hóa API](../topics/42-api-evolution/README.md) | medium | `go` | 📘 đã soạn | todo |  |
