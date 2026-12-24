@@ -6,6 +6,7 @@ package isolationlevels
 
 import (
 	"context"
+	"embed"
 	"errors"
 	"fmt"
 	"time"
@@ -18,14 +19,17 @@ import (
 	"github.com/HoaiNam071001/backend-lab/internal/labdb"
 )
 
+//go:embed lesson
+var lessonFS embed.FS
+
 var params = []lab.Param{
 	{Key: "rounds", Label: "Số vòng lặp lại", Default: 20, Min: 1, Max: 200},
 	{Key: "retries", Label: "Số lần thử lại khi lỗi serialization (40001)", Help: "0 = để lỗi nổi lên, 1 = chạy lại transaction bị hủy", Default: 1, Min: 0, Max: 3},
 }
 
 func init() {
-	lab.Register(&lab.Experiment{
-		Topic: "05", ID: "lost-update", Title: "Lost update",
+	lab.Register(lab.WithLesson(&lab.Experiment{
+		Topic: "05", ID: "lost-update", Order: 1, Badge: "Cơ bản", Title: "Lost update",
 		Description: "Hai transaction cùng đọc số dư 100, mỗi bên cộng 10 trong code ứng dụng rồi ghi lại. Kết quả đúng là 120.",
 		Needs:       []string{"postgres"},
 		Params:      params,
@@ -37,9 +41,9 @@ func init() {
 			{ID: "rc_atomic_sql", Label: "READ COMMITTED + UPDATE balance = balance + 10", Kind: "solution", Help: "Không đọc-rồi-ghi trong code ứng dụng"},
 		},
 		Run: runLostUpdate,
-	})
-	lab.Register(&lab.Experiment{
-		Topic: "05", ID: "write-skew", Title: "Write skew (bác sĩ trực)",
+	}, lessonFS, "lesson/lost-update"))
+	lab.Register(lab.WithLesson(&lab.Experiment{
+		Topic: "05", ID: "write-skew", Order: 2, Badge: "Khó thấy hơn", Title: "Write skew (bác sĩ trực)",
 		Description: "Luật: luôn có ít nhất 1 bác sĩ trực. Alice và Bob cùng thấy 2 người đang trực và mỗi người tự nghỉ. Hai transaction ghi vào hai dòng khác nhau nên không đụng nhau.",
 		Needs:       []string{"postgres"},
 		Params:      params,
@@ -50,7 +54,7 @@ func init() {
 			{ID: "rc_for_update", Label: "READ COMMITTED + SELECT FOR UPDATE", Kind: "solution", Help: "Khóa các dòng đã đọc để người sau phải chờ"},
 		},
 		Run: runWriteSkew,
-	})
+	}, lessonFS, "lesson/write-skew"))
 }
 
 // ---------- chung ----------

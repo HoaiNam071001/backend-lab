@@ -1,4 +1,5 @@
 <!-- status: doing -->
+<!-- prepared: yes -->
 # 05. Isolation level thực tế
 
 - Nhóm: Database sâu
@@ -8,14 +9,23 @@
 
 Tái hiện lost update, write skew, phantom ở read committed, repeatable read, serializable.
 
-## Việc cần làm
+## Đã soạn sẵn
 
-- [x] Thí nghiệm chạy trên giao diện: `experiment.go` (naive và các bản sửa là các variant)
-- [x] Test chứng minh: `experiment_test.go`
-- [x] Nhiều cách sửa (xem các variant)
-- [ ] Đo trước và sau (benchmark, load test, hoặc EXPLAIN), ghi số liệu vào NOTES.md
-- [ ] Điền NOTES.md: vấn đề, các cách đã thử, cách chọn và vì sao, đánh đổi
+- [x] 2 bài học chạy trên giao diện, code trong `experiment.go`, nội dung trong `lesson/`
+- [x] Test chứng minh bản lỗi sai và bản sửa đúng: `experiment_test.go`
+- [x] Số đo trước và sau trong `NOTES.md`
+
+## Bạn tự làm
+
+Cần Postgres đang chạy: `make up`.
+
+- [ ] Học lần lượt từng bài trên giao diện. Đoán kết quả trước khi bấm Chạy
+- [ ] Đặt **Số lần thử lại** về 0 ở bài `lost-update`, rồi giải thích vì sao `SERIALIZABLE` cũng sai
+- [ ] Viết luật "mỗi phòng họp chỉ một người đặt trong một khung giờ" bằng ràng buộc `EXCLUDE`, không dùng khóa
+- [ ] Mở hai cửa sổ `make psql`, tự gõ lại write skew ở `REPEATABLE READ`
+- [ ] Trả lời các câu hỏi phỏng vấn ở bước Kết luận mà không nhìn lại bài
+- [ ] Điền phần "Rút ra của tôi" trong `NOTES.md`
 
 ## Xong khi
 
-Có test hoặc số liệu chứng minh vấn đề tồn tại ở bản naive và biến mất ở bản solution.
+Giải thích được cho người khác, bằng lời của mình, vì sao bản lỗi sai và khi nào chọn cách sửa nào.

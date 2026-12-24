@@ -1,0 +1,2 @@
+# Script chạy trong container Linux: xuống dòng phải là LF kể cả khi checkout trên Windows.
+*.sh text eol=lf

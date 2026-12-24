@@ -23,35 +23,35 @@
 19|idempotency-key|reliability|hard|postgres|Idempotency key|Lưu kết quả, hai request cùng key đến đồng thời, TTL, key bị tái sử dụng với payload khác
 20|retry-backoff-jitter|reliability|medium|go|Retry, backoff, jitter|Exponential backoff, jitter, retry storm; tái hiện và chặn bằng retry budget
 21|timeout-circuit-breaker|reliability|medium|go|Timeout, circuit breaker, bulkhead|Dịch vụ phụ thuộc chậm làm sập dịch vụ chính như thế nào và cách cô lập
-22|distributed-rate-limiter|reliability|hard|redis|Rate limiter phân tán|Token bucket và sliding window trên Redis, Lua script để atomic
-23|outbox-pattern|reliability|hard|postgres,kafka|Outbox pattern|Ghi DB và phát sự kiện không mất, không trùng; relay đọc outbox
-24|inbox-idempotent-consumer|reliability|hard|postgres,kafka|Inbox và consumer idempotent|Xử lý message trùng với at-least-once delivery
+22|distributed-rate-limiter|reliability|hard|go|Rate limiter phân tán|Token bucket và sliding window trên Redis, Lua script để atomic
+23|outbox-pattern|reliability|hard|postgres|Outbox pattern|Ghi DB và phát sự kiện không mất, không trùng; relay đọc outbox
+24|inbox-idempotent-consumer|reliability|hard|postgres|Inbox và consumer idempotent|Xử lý message trùng với at-least-once delivery
 25|saga|reliability|hard|postgres|Saga|Orchestration vs choreography, bù trừ khi lỗi giữa chừng
 26|two-phase-commit|reliability|hard|postgres|Two-phase commit|Cài bản đơn giản, xem vì sao ít dùng và coordinator chết thì sao
-27|distributed-lock|reliability|hard|redis|Distributed lock|Redis lock, lock hết hạn khi tiến trình đang chạy, fencing token
+27|distributed-lock|reliability|hard|go|Distributed lock|Redis lock, lock hết hạn khi tiến trình đang chạy, fencing token
 28|reconciliation|reliability|medium|postgres|Đối soát dữ liệu|Job so khớp giữa hai nguồn, phát hiện và phân loại sai lệch
-29|kafka-ordering-partitioning|reliability|hard|kafka|Kafka: thứ tự và partition|Đảm bảo thứ tự theo key, rebalance, consumer lag
-30|exactly-once|reliability|hard|kafka|Exactly-once là gì|Vì sao thực tế là at-least-once cộng idempotency, thử transactional producer
-31|cache-stampede|performance|medium|redis|Cache stampede|Tái hiện thundering herd, sửa bằng singleflight, lock, TTL jitter
-32|cache-invalidation|performance|hard|redis,postgres|Cache invalidation|Cache-aside, write-through, race giữa cập nhật DB và xóa cache
-33|cache-penetration-bloom|performance|medium|redis|Cache penetration và bloom filter|Chặn truy vấn key không tồn tại
-34|load-testing-k6|performance|medium|k6|Load test với k6|Đọc p95, p99, tìm điểm nghẽn, coordinated omission
+29|kafka-ordering-partitioning|reliability|hard|go|Kafka: thứ tự và partition|Đảm bảo thứ tự theo key, rebalance, consumer lag
+30|exactly-once|reliability|hard|go|Exactly-once là gì|Vì sao thực tế là at-least-once cộng idempotency, thử transactional producer
+31|cache-stampede|performance|medium|go|Cache stampede|Tái hiện thundering herd, sửa bằng singleflight, lock, TTL jitter
+32|cache-invalidation|performance|hard|go|Cache invalidation|Cache-aside, write-through, race giữa cập nhật DB và xóa cache
+33|cache-penetration-bloom|performance|medium|go|Cache penetration và bloom filter|Chặn truy vấn key không tồn tại
+34|load-testing-k6|performance|medium|go|Load test với k6|Đọc p95, p99, tìm điểm nghẽn, coordinated omission
 35|pprof-profiling|performance|medium|go,pprof|Profiling với pprof|CPU, heap, mutex, flame graph; tìm và sửa một điểm nghẽn thật
 36|gc-allocation|performance|hard|go,pprof|GC và allocation|Escape analysis, giảm cấp phát, đo ảnh hưởng đến độ trễ đuôi
 37|double-entry-ledger|design|hard|postgres|Ledger bút toán kép|Dữ liệu bất biến, số dư suy ra từ bút toán, snapshot để tăng tốc
 38|event-sourcing-cqrs|design|hard|postgres|Event sourcing và CQRS|Xây một aggregate nhỏ, projection, khi nào đáng dùng
 39|multi-tenancy|design|hard|postgres|Multi-tenancy|Tách theo schema, theo dòng (row-level security), theo database; đánh đổi
 40|sharding-consistent-hashing|design|hard|go|Sharding và consistent hashing|Cài consistent hashing, thêm node thì bao nhiêu key phải di chuyển
-41|read-replica-lag|design|hard|postgres|Read replica và replication lag|Tái hiện bug đọc dữ liệu cũ, read-your-writes
+41|read-replica-lag|design|hard|go|Read replica và replication lag|Tái hiện bug đọc dữ liệu cũ, read-your-writes
 42|api-evolution|design|medium|go|Tiến hóa API|Versioning, tương thích ngược, pagination ổn định
-43|tracing-otel|design|medium|jaeger|Tracing với OpenTelemetry|Trace xuyên nhiều service, tìm request chậm trong chuỗi gọi
+43|tracing-otel|design|medium|go|Tracing với OpenTelemetry|Trace xuyên nhiều service, tìm request chậm trong chuỗi gọi
 44|request-signing-replay|security|medium|go|Chữ ký request và chống replay|HMAC, nonce, timestamp, cửa sổ thời gian
-45|token-revocation|security|hard|redis|Thu hồi token ở quy mô lớn|Trade-off giữa stateless và revocation, denylist, token ngắn hạn
+45|token-revocation|security|hard|go|Thu hồi token ở quy mô lớn|Trade-off giữa stateless và revocation, denylist, token ngắn hạn
 46|envelope-encryption|security|hard|go|Envelope encryption|Data key và master key, xoay khóa không cần mã hóa lại toàn bộ
 47|audit-log|security|medium|postgres|Audit log bất biến|Hash chain để phát hiện sửa, chỉ ghi thêm
 48|xid-wraparound|db|hard|postgres|XID wraparound|Đốt XID nhanh trên Postgres, theo dõi age(datfrozenxid), giữ long transaction để chặn autovacuum, cảnh báo trước khi DB dừng nhận ghi
-49|backup-restore-pitr|db|medium|postgres|Backup và khôi phục (PITR)|pg_basebackup và WAL archive (wal-g hoặc pgBackRest), khôi phục về một thời điểm, tự động kiểm tra backup bằng cách restore thật
-50|failover-split-brain|reliability|hard|postgres,toxiproxy|Failover và split-brain|Tái hiện hai primary cùng nhận ghi khi mạng bị chia cắt (Toxiproxy), quorum, fencing, failover tự động và thủ công
+49|backup-restore-pitr|db|medium|go|Backup và khôi phục (PITR)|pg_basebackup và WAL archive (wal-g hoặc pgBackRest), khôi phục về một thời điểm, tự động kiểm tra backup bằng cách restore thật
+50|failover-split-brain|reliability|hard|go|Failover và split-brain|Tái hiện hai primary cùng nhận ghi khi mạng bị chia cắt (Toxiproxy), quorum, fencing, failover tự động và thủ công
 51|safe-config-rollout|reliability|hard|go|Rollout cấu hình an toàn|Validate cấu hình trước khi phát tán, giới hạn kích thước, giữ bản tốt cuối cùng, fail-open hay fail-closed, canary
 52|request-coalescing|performance|hard|go|Hot key và request coalescing|Nhiều request đọc cùng một key: gộp bằng singleflight ở lớp service, giới hạn đồng thời theo key
 53|stale-writer-generation|reliability|hard|postgres|Tiến trình chậm ghi đè dữ liệu mới|Hai worker áp dụng kế hoạch, bản chậm ghi đè bản mới và job dọn dẹp xóa nhầm; sửa bằng generation number và compare-and-set
