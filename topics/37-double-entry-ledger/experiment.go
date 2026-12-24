@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -254,7 +255,7 @@ func runSnapshot(ctx context.Context, variant string, p map[string]int, em *lab.
 	}
 
 	locked := variant == "snapshot-lock"
-	add := func(name string, amount int64, hold time.Duration, inserted chan<- struct{}) error {
+	add := func(name string, amount int64, inserted chan<- struct{}, commit <-chan struct{}) error {
 		return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 			if locked { // người ghi không chặn nhau (SHARE), chỉ chặn người chụp
 				if _, err := tx.Exec(ctx, `SELECT 1 FROM accounts WHERE id = 1 FOR SHARE`); err != nil {
@@ -267,24 +268,37 @@ func runSnapshot(ctx context.Context, variant string, p map[string]int, em *lab.
 			}
 			em.Logf("%s: ghi bút toán id %d, %d đồng, chưa commit", name, id, amount)
 			close(inserted)
-			time.Sleep(hold)
-			return nil
+			select {
+			case <-commit:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
 		})
 	}
 	// Lan ghi trước (id nhỏ hơn) nhưng commit sau. Minh ghi sau mà commit trước.
-	lanIn, minhIn := make(chan struct{}), make(chan struct{})
+	// Dùng tín hiệu thay vì chờ theo đồng hồ, để máy bận đến đâu thứ tự vẫn đúng.
+	lanIn, lanCommit := make(chan struct{}), make(chan struct{})
+	letLanCommit := sync.OnceFunc(func() { close(lanCommit) })
+	defer letLanCommit()
+	now := make(chan struct{})
+	close(now)
 	lan := make(chan error, 1)
-	go func() { lan <- add("Lan", 500_000, 300*time.Millisecond, lanIn) }()
+	go func() { lan <- add("Lan", 500_000, lanIn, lanCommit) }()
 	select {
 	case <-lanIn:
 	case err := <-lan:
 		return lab.Result{}, errors.Join(err, errors.New("người ghi đầu tiên dừng trước khi ghi xong"))
 	}
-	if err := add("Minh", 200_000, 0, minhIn); err != nil {
+	if err := add("Minh", 200_000, make(chan struct{}), now); err != nil {
+		letLanCommit()
 		return lab.Result{}, errors.Join(err, <-lan)
 	}
 	em.Log("Minh: đã commit. Lan thì chưa")
 
+	if locked { // người chụp sẽ đứng chờ Lan, nên Lan phải tự commit
+		time.AfterFunc(300*time.Millisecond, letLanCommit)
+	}
 	snapErr := func() error {
 		if variant == "sum-all" {
 			return nil
@@ -306,6 +320,7 @@ func runSnapshot(ctx context.Context, variant string, p map[string]int, em *lab.
 			return nil
 		})
 	}()
+	letLanCommit()
 	if err := errors.Join(snapErr, <-lan); err != nil {
 		return lab.Result{}, err
 	}
