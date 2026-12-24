@@ -10,7 +10,7 @@ import (
 
 func run(t *testing.T, exp, variant string, retries int) lab.Result {
 	t.Helper()
-	labdb.TestPool(t, 1) // bỏ qua test nếu chưa có Postgres
+	defer labdb.Exclusive(t)() // chờ lượt; bỏ qua test nếu chưa có Postgres
 	e, ok := lab.Get("05", exp)
 	if !ok {
 		t.Fatalf("experiment %s chưa đăng ký", exp)

@@ -142,6 +142,7 @@ function VariantStep({ exp, v, runner }: { exp: ExperimentInfo; v: Variant; runn
 }
 
 function Params({ exp, runner }: { exp: ExperimentInfo; runner: Runner }) {
+  if (exp.params.length === 0) return null;
   const summary = exp.params.map((p) => `${p.label.toLowerCase()} ${runner.values[p.key]}`).join(" · ");
   return (
     <details className="params-box">

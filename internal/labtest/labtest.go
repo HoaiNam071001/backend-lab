@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/HoaiNam071001/backend-lab/internal/lab"
+	"github.com/HoaiNam071001/backend-lab/internal/labdb"
 )
 
 // Params là tham số ghi đè cho test, thường nhỏ hơn mặc định để chạy nhanh.
@@ -23,6 +25,9 @@ func Run(t *testing.T, topic, exp, variant string, p Params) lab.Result {
 	}
 	if !e.HasVariant(variant) {
 		t.Fatalf("%s/%s không có variant %q", topic, exp, variant)
+	}
+	if slices.Contains(e.Needs, "postgres") {
+		defer labdb.Exclusive(t)() // chờ lượt trước khi tính giờ
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()

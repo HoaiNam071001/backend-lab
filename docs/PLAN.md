@@ -2,7 +2,7 @@
 
 File này được sinh tự động từ `docs/topics.txt`. Đừng sửa tay, chạy `make gen`.
 
-Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **11/55**.
+Tiến độ: **1/55** chủ đề xong. Đã soạn sẵn bài học: **23/55**.
 
 Đổi trạng thái bằng cách sửa dòng `<!-- status: todo|doing|done -->` ở đầu README của chủ đề. Dòng `<!-- prepared: yes -->` (cột **Bài soạn**) nghĩa là đã có sẵn thí nghiệm và bài học, không liên quan tới việc bạn đã học hay chưa.
 
@@ -24,11 +24,11 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 04 | [Cursor vs offset pagination](../topics/04-cursor-pagination/README.md) | medium | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 05 | [Isolation level thực tế](../topics/05-isolation-levels/README.md) | hard | 🐳 `postgres` |  | doing |  |
 | [ ] | 06 | [Deadlock](../topics/06-deadlock/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
-| [ ] | 07 | [MVCC và vacuum](../topics/07-mvcc-vacuum/README.md) | hard | 🐳 `postgres` |  | todo | [Sentry 2015](CASE_STUDIES.md#sentry-xid-2015) |
-| [ ] | 08 | [Hot row contention](../topics/08-hot-row/README.md) | hard | 🐳 `postgres` |  | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023) |
+| [ ] | 07 | [MVCC và vacuum](../topics/07-mvcc-vacuum/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Sentry 2015](CASE_STUDIES.md#sentry-xid-2015) |
+| [ ] | 08 | [Hot row contention](../topics/08-hot-row/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Discord 2023](CASE_STUDIES.md#discord-hot-partition-2023) |
 | [ ] | 09 | [Job queue bằng SKIP LOCKED](../topics/09-skip-locked-queue/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
-| [ ] | 10 | [Migration không downtime](../topics/10-zero-downtime-migration/README.md) | hard | 🐳 `postgres` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
-| [ ] | 11 | [Partitioning và archiving](../topics/11-partitioning-archiving/README.md) | hard | 🐳 `postgres` |  | todo |  |
+| [ ] | 10 | [Migration không downtime](../topics/10-zero-downtime-migration/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
+| [ ] | 11 | [Partitioning và archiving](../topics/11-partitioning-archiving/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo |  |
 | [ ] | 48 | [XID wraparound](../topics/48-xid-wraparound/README.md) | hard | 🐳 `postgres` |  | todo | [Sentry 2015](CASE_STUDIES.md#sentry-xid-2015), [Figma 2024](CASE_STUDIES.md#figma-sharding-2024) |
 | [ ] | 49 | [Backup và khôi phục (PITR)](../topics/49-backup-restore-pitr/README.md) | medium | 🐳 `postgres` |  | todo | [GitLab 2017](CASE_STUDIES.md#gitlab-db-2017) |
 
@@ -41,16 +41,16 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 14 | [Worker pool và backpressure](../topics/14-worker-pool-backpressure/README.md) | medium | `go` | 📘 đã soạn | todo |  |
 | [ ] | 15 | [Rò rỉ goroutine](../topics/15-goroutine-leak/README.md) | hard | `go` `pprof` | 📘 đã soạn | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
 | [ ] | 16 | [context xuyên các tầng](../topics/16-context-propagation/README.md) | medium | `go` | 📘 đã soạn | todo |  |
-| [ ] | 17 | [sync.Pool, singleflight, errgroup](../topics/17-sync-primitives/README.md) | hard | `go` |  | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
-| [ ] | 18 | [Memory model của Go](../topics/18-go-memory-model/README.md) | hard | `go` |  | todo |  |
+| [ ] | 17 | [sync.Pool, singleflight, errgroup](../topics/17-sync-primitives/README.md) | hard | `go` | 📘 đã soạn | todo | [Roblox 2021](CASE_STUDIES.md#roblox-consul-2021) |
+| [ ] | 18 | [Memory model của Go](../topics/18-go-memory-model/README.md) | hard | `go` | 📘 đã soạn | todo |  |
 
 ## Độ tin cậy trong hệ thống phân tán
 
 | | # | Chủ đề | Mức | Cần | Bài soạn | Trạng thái | Sự cố thật |
 |---|---|---|---|---|---|---|---|
-| [ ] | 19 | [Idempotency key](../topics/19-idempotency-key/README.md) | hard | 🐳 `postgres` |  | todo | [Stripe 2017](CASE_STUDIES.md#stripe-idempotency-2017) |
-| [ ] | 20 | [Retry, backoff, jitter](../topics/20-retry-backoff-jitter/README.md) | medium | `go` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025), [Stripe 2017](CASE_STUDIES.md#stripe-idempotency-2017) |
-| [ ] | 21 | [Timeout, circuit breaker, bulkhead](../topics/21-timeout-circuit-breaker/README.md) | medium | `go` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025) |
+| [ ] | 19 | [Idempotency key](../topics/19-idempotency-key/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [Stripe 2017](CASE_STUDIES.md#stripe-idempotency-2017) |
+| [ ] | 20 | [Retry, backoff, jitter](../topics/20-retry-backoff-jitter/README.md) | medium | `go` | 📘 đã soạn | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025), [Stripe 2017](CASE_STUDIES.md#stripe-idempotency-2017) |
+| [ ] | 21 | [Timeout, circuit breaker, bulkhead](../topics/21-timeout-circuit-breaker/README.md) | medium | `go` | 📘 đã soạn | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025) |
 | [ ] | 22 | [Rate limiter phân tán](../topics/22-distributed-rate-limiter/README.md) | hard | 🐳 `redis` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-aws-congestion-2025) |
 | [ ] | 23 | [Outbox pattern](../topics/23-outbox-pattern/README.md) | hard | 🐳 `postgres` `kafka` |  | todo |  |
 | [ ] | 24 | [Inbox và consumer idempotent](../topics/24-inbox-idempotent-consumer/README.md) | hard | 🐳 `postgres` `kafka` |  | todo |  |
@@ -62,8 +62,8 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 | [ ] | 30 | [Exactly-once là gì](../topics/30-exactly-once/README.md) | hard | 🐳 `kafka` |  | todo |  |
 | [ ] | 50 | [Failover và split-brain](../topics/50-failover-split-brain/README.md) | hard | 🐳 `postgres` `toxiproxy` |  | todo | [GitHub 2018](CASE_STUDIES.md#github-split-brain-2018) |
 | [ ] | 51 | [Rollout cấu hình an toàn](../topics/51-safe-config-rollout/README.md) | hard | `go` |  | todo | [Cloudflare 2025](CASE_STUDIES.md#cloudflare-bot-config-2025) |
-| [ ] | 53 | [Tiến trình chậm ghi đè dữ liệu mới](../topics/53-stale-writer-generation/README.md) | hard | 🐳 `postgres` |  | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
-| [ ] | 54 | [Load shedding và chống sập dây chuyền](../topics/54-load-shedding/README.md) | hard | `go` |  | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-aws-congestion-2025) |
+| [ ] | 53 | [Tiến trình chậm ghi đè dữ liệu mới](../topics/53-stale-writer-generation/README.md) | hard | 🐳 `postgres` | 📘 đã soạn | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025) |
+| [ ] | 54 | [Load shedding và chống sập dây chuyền](../topics/54-load-shedding/README.md) | hard | `go` | 📘 đã soạn | todo | [AWS 2025](CASE_STUDIES.md#aws-dynamodb-dns-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-api-retry-2025), [Cloudflare 2025](CASE_STUDIES.md#cloudflare-aws-congestion-2025) |
 
 ## Cache và hiệu năng
 
@@ -94,7 +94,7 @@ Cột **Sự cố thật** trỏ tới postmortem đã công bố, xem [CASE_STU
 
 | | # | Chủ đề | Mức | Cần | Bài soạn | Trạng thái | Sự cố thật |
 |---|---|---|---|---|---|---|---|
-| [ ] | 44 | [Chữ ký request và chống replay](../topics/44-request-signing-replay/README.md) | medium | `go` |  | todo |  |
+| [ ] | 44 | [Chữ ký request và chống replay](../topics/44-request-signing-replay/README.md) | medium | `go` | 📘 đã soạn | todo |  |
 | [ ] | 45 | [Thu hồi token ở quy mô lớn](../topics/45-token-revocation/README.md) | hard | 🐳 `redis` |  | todo |  |
 | [ ] | 46 | [Envelope encryption](../topics/46-envelope-encryption/README.md) | hard | `go` |  | todo |  |
 | [ ] | 47 | [Audit log bất biến](../topics/47-audit-log/README.md) | medium | 🐳 `postgres` |  | todo |  |

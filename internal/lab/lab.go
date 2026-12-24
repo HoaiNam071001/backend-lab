@@ -151,6 +151,9 @@ func Register(e *Experiment) {
 	if _, dup := exps[key]; dup {
 		panic("lab: experiment đăng ký trùng: " + key)
 	}
+	if e.Params == nil {
+		e.Params = []Param{} // JSON phải là [] chứ không phải null, giao diện duyệt thẳng danh sách này
+	}
 	exps[key] = e
 }
 

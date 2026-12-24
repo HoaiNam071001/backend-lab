@@ -119,6 +119,34 @@ func Warm(ctx context.Context, pool *pgxpool.Pool, n int) error {
 	return nil
 }
 
+// exclusiveKey là khóa advisory chung cho mọi test cần Postgres.
+const exclusiveKey = 7_001_001
+
+// Exclusive chờ tới lượt dùng Postgres một mình, trả về hàm nhả lượt. `go test ./...` chạy nhiều package
+// cùng lúc trên một Postgres: transaction của package này chặn VACUUM của package kia và làm lệch số đo.
+// Bỏ qua test nếu không có Postgres.
+func Exclusive(t testing.TB) (release func()) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 9*time.Minute)
+	defer cancel()
+	pool, err := Open(ctx, 1)
+	if err != nil {
+		t.Skipf("bỏ qua: %v", err)
+	}
+	for {
+		// Hỏi lại từng nhịp thay vì pg_advisory_lock: câu lệnh nằm chờ sẽ giữ snapshot, chính nó chặn VACUUM.
+		var ok bool
+		if err := pool.QueryRow(ctx, "SELECT pg_try_advisory_lock($1)", exclusiveKey).Scan(&ok); err != nil {
+			pool.Close()
+			t.Fatalf("chờ lượt dùng Postgres: %v", err)
+		}
+		if ok {
+			return pool.Close // đóng connection là nhả khóa
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 // TestPool mở pool cho test. Bỏ qua test nếu không có Postgres để `go test ./...`
 // vẫn chạy được khi chưa bật docker. Pool tự đóng khi test kết thúc.
 func TestPool(t testing.TB, maxConns int32) *pgxpool.Pool {
